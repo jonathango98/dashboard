@@ -1571,6 +1571,8 @@ body::before {
 
 .link-widget-btn {
   display: flex;
+  min-width: 0;
+  padding: 0 6px;
   align-items: center;
   justify-content: center;
   text-decoration: none;
@@ -1622,12 +1624,46 @@ body::before {
   opacity: 1;
 }
 
+.link-widget-title {
+  max-width: 100%;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .link-widget--editing {
+  flex-direction: column;
+  gap: 4px;
   padding: 8px;
   border-left: none;
 }
 .link-widget--editing:hover {
   border-left: none;
+}
+
+.link-widget-display-toggle {
+  display: flex;
+  width: 100%;
+  gap: 4px;
+}
+
+.link-widget-display-opt {
+  flex: 1;
+  background: var(--bg-page);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 3px 0;
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.link-widget-display-opt.active {
+  border-color: var(--accent);
+  color: var(--text-primary);
 }
 
 .link-widget-input {

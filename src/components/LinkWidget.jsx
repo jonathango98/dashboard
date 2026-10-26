@@ -29,9 +29,11 @@ function extractLabel(url) {
 
 export default function LinkWidget({ instanceId }) {
   const storageKey = `link-${instanceId}`
-  const [config, setConfig] = useState(() => storage.get(storageKey) || { url: '', label: '' })
+  const [config, setConfig] = useState(() => storage.get(storageKey) || { url: '', label: '', title: '', display: 'icon' })
   const [editing, setEditing] = useState(() => !storage.get(storageKey)?.url)
   const [draft, setDraft] = useState(config.url || '')
+  const [titleDraft, setTitleDraft] = useState(config.title || '')
+  const [displayDraft, setDisplayDraft] = useState(config.display || 'icon')
 
   function commitEdit() {
     const url = normalizeUrl(draft)
@@ -40,7 +42,7 @@ export default function LinkWidget({ instanceId }) {
       return
     }
     const label = extractLabel(url)
-    const next = { url, label }
+    const next = { url, label, title: titleDraft.trim(), display: displayDraft }
     setConfig(next)
     storage.set(storageKey, next)
     setEditing(false)
@@ -48,41 +50,72 @@ export default function LinkWidget({ instanceId }) {
 
   function startEdit() {
     setDraft(config.url)
+    setTitleDraft(config.title || '')
+    setDisplayDraft(config.display || 'icon')
     setEditing(true)
   }
 
+  function handleKeyDown(e) {
+    if (e.key === 'Enter') commitEdit()
+    if (e.key === 'Escape' && config.url) setEditing(false)
+  }
+
   const faviconUrl = getFaviconUrl(config.url)
+  const showName = config.display === 'name'
 
   if (editing) {
     return (
-      <div className="link-widget link-widget--editing">
+      <div
+        className="link-widget link-widget--editing"
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) commitEdit()
+        }}
+      >
         <input
           className="link-widget-input react-grid-layout-cancel"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') commitEdit()
-            if (e.key === 'Escape' && config.url) setEditing(false)
-          }}
-          onBlur={commitEdit}
+          onKeyDown={handleKeyDown}
           placeholder="https://…"
           autoFocus
         />
+        <input
+          className="link-widget-input react-grid-layout-cancel"
+          value={titleDraft}
+          onChange={(e) => setTitleDraft(e.target.value)}
+          onKeyDown={handleKeyDown}
+          placeholder="Title (optional)"
+        />
+        <div className="link-widget-display-toggle">
+          {['icon', 'name'].map((mode) => (
+            <button
+              key={mode}
+              type="button"
+              className={`link-widget-display-opt react-grid-layout-cancel${displayDraft === mode ? ' active' : ''}`}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => setDisplayDraft(mode)}
+            >
+              {mode === 'icon' ? 'Icon' : 'Name'}
+            </button>
+          ))}
+        </div>
       </div>
     )
   }
 
   return (
-    <div className="link-widget" title={config.label || config.url}>
+    <div className="link-widget" title={config.title || config.label || config.url}>
       <a
         className="link-widget-btn react-grid-layout-cancel"
         href={config.url || '#'}
         target="_blank"
         rel="noopener noreferrer"
         onClick={(e) => !config.url && e.preventDefault()}
-        aria-label={config.label || config.url}
+        aria-label={config.title || config.label || config.url}
       >
-        {faviconUrl ? (
+        {showName ? (
+          <span className="link-widget-title">{config.title || config.label || config.url}</span>
+        ) : faviconUrl ? (
           <img
             className="link-widget-favicon"
             src={faviconUrl}
