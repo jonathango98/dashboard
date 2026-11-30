@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { runSpeedTest } from '../utils/speedtest'
 import { ArrowDown, ArrowUp } from 'lucide-react'
 import storage from '../storage'
+import Segmented from './Segmented'
 import './SpeedTestWidget.css'
 
 const PHASE_LABEL = { ping: 'ping', down: 'down', up: 'up' }
@@ -26,10 +27,12 @@ function formatAge(ts) {
 
 export default function SpeedTestWidget({ instanceId }) {
   const storageKey = `dashboard-speedtest-${instanceId}`
+  const unitKey = `dashboard-speedtest-unit-${instanceId}`
 
   const [result, setResult] = useState(() => storage.get(storageKey))
   const [live, setLive] = useState(null) // { phase, down, up, progress } while running
   const [error, setError] = useState(null)
+  const [unit, setUnit] = useState(() => storage.get(unitKey) || 'Mbps')
   const [, forceAgeTick] = useState(0)
   const abortRef = useRef(null)
 
@@ -67,9 +70,15 @@ export default function SpeedTestWidget({ instanceId }) {
     else start()
   }
 
+  function changeUnit(next) {
+    setUnit(next)
+    storage.set(unitKey, next)
+  }
+
   const running = !!live
-  const down = running ? live.down : result?.down
-  const up = running ? live.up : result?.up
+  const scale = unit === 'MB/s' ? 1 / 8 : 1
+  const down = (running ? live.down : result?.down) * scale
+  const up = (running ? live.up : result?.up) * scale
 
   let footer
   if (running) footer = PHASE_LABEL[live.phase] || 'testing'
@@ -77,18 +86,16 @@ export default function SpeedTestWidget({ instanceId }) {
   else if (result) footer = formatAge(result.ts)
   else footer = 'Tap to test'
 
+  const label = running
+    ? 'Testing — tap to cancel'
+    : result
+      ? `↓ ${formatMbps(down)} / ↑ ${formatMbps(up)} ${unit} · ${Math.round(result.ping)} ms ping`
+      : 'Tap to run a speed test'
+
   return (
-    <button
-      className={`speedtest-widget${running ? ' is-running' : ''}`}
-      onClick={handleClick}
-      title={
-        running
-          ? 'Testing — tap to cancel'
-          : result
-            ? `↓ ${formatMbps(result.down)} / ↑ ${formatMbps(result.up)} Mbps · ${Math.round(result.ping)} ms ping`
-            : 'Tap to run a speed test'
-      }
-    >
+    <div className={`speedtest-widget${running ? ' is-running' : ''}`}>
+      {/* Stretched hit area: the whole tile runs the test, except the unit toggle */}
+      <button className="speedtest-hit" onClick={handleClick} title={label} aria-label={label} />
       <div className="speedtest-pair">
         <div className={`speedtest-row${running && live.phase === 'down' ? ' is-active' : ''}`}>
           <ArrowDown className="speedtest-arrow" size={12} strokeWidth={1.75} aria-hidden />
@@ -101,7 +108,12 @@ export default function SpeedTestWidget({ instanceId }) {
       </div>
 
       <div className="speedtest-meta">
-        <span className="speedtest-unit">Mbps</span>
+        <Segmented
+          label="Speed unit"
+          value={unit}
+          onChange={changeUnit}
+          options={[{ value: 'Mbps', label: 'Mbps' }, { value: 'MB/s', label: 'MB/s' }]}
+        />
         <span className={`speedtest-footer${error ? ' is-error' : ''}`}>{footer}</span>
       </div>
 
@@ -113,6 +125,6 @@ export default function SpeedTestWidget({ instanceId }) {
           />
         </div>
       )}
-    </button>
+    </div>
   )
 }

@@ -9,13 +9,22 @@
   width: 100%;
   height: 100%;
   padding: 8px 6px 10px;
+  user-select: none;
+  overflow: hidden;
+}
+
+.speedtest-hit {
+  position: absolute;
+  inset: 0;
   background: none;
   border: none;
   cursor: pointer;
-  user-select: none;
-  font-family: inherit;
-  overflow: hidden;
 }
+
+/* Content sits over the hit area but lets clicks through, except the toggle */
+.speedtest-pair,
+.speedtest-meta { pointer-events: none; position: relative; }
+.speedtest-meta .seg { pointer-events: auto; }
 
 .speedtest-pair {
   display: flex;
@@ -52,17 +61,12 @@
 
 .speedtest-meta {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 1px;
+  gap: 8px;
   margin-top: 4px;
 }
 
-.speedtest-unit {
-  font-size: 11px;
-  color: var(--text-secondary);
-  line-height: 1;
-}
+.speedtest-meta .seg-btn { height: 20px; padding: 0 6px; font-size: 11px; }
 
 .speedtest-footer {
   font-size: 11px;
