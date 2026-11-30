@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { format } from 'date-fns'
+import './ClockWidget.css'
 
 export default function ClockWidget() {
   const [now, setNow] = useState(() => new Date())

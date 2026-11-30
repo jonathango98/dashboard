@@ -1,0 +1,182 @@
+/* ── Drive widget ── */
+.drive-widget {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  width: 100%;
+}
+
+.drive-empty-new {
+  justify-content: center;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.drive-loading-new {
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.drive-loading-text {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.drive-set-prompt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--text-secondary);
+  padding: 0;
+  transition: color var(--dur-fast);
+}
+.drive-set-prompt:active { transform: scale(0.97); }
+.drive-set-prompt:hover { color: var(--text-primary); }
+
+.drive-configured {
+  justify-content: center;
+  gap: 12px;
+}
+
+.drive-label-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  padding: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 120px;
+  transition: color var(--dur-fast);
+  text-align: left;
+}
+.drive-label-btn > span { overflow: hidden; text-overflow: ellipsis; }
+.drive-label-btn:hover { color: var(--text-secondary); }
+
+.drive-eta-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-decoration: none;
+  transition: color var(--dur-fast);
+}
+.drive-eta-group:hover .drive-eta-compact,
+.drive-eta-group:hover .drive-distance { color: var(--text-secondary); }
+
+.drive-eta-compact {
+  font-variant-numeric: tabular-nums;
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.drive-distance {
+  font-size: 12px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  margin-top: 2px;
+}
+
+.drive-traffic-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Drive popover */
+.drive-popover {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 260px;
+}
+
+.drive-popover-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+
+.drive-popover-input {
+  width: 100%;
+  background: var(--bg-sunken);
+  color: var(--text-primary);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  padding: 7px 10px;
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+  transition: border-color var(--dur-fast);
+  margin-bottom: 8px;
+}
+.drive-popover-input:focus { border-color: var(--focus-ring); }
+
+.drive-popover-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.drive-popover-save {
+  padding: 6px 16px;
+  border-radius: var(--radius-control);
+  border: none;
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity var(--dur-fast), transform var(--dur-fast);
+}
+.drive-popover-save:hover { opacity: 0.85; }
+.drive-popover-save:active,
+.drive-popover-cancel:active { transform: scale(0.97); }
+
+.drive-popover-cancel {
+  padding: 6px 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: color var(--dur-fast), border-color var(--dur-fast), transform var(--dur-fast);
+}
+.drive-popover-cancel:hover { color: var(--text-primary); border-color: var(--border-strong); }
+
+@media (prefers-reduced-motion: reduce) {
+  .drive-set-prompt:active,
+  .drive-popover-save:active,
+  .drive-popover-cancel:active { transform: none; }
+}

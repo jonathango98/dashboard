@@ -1,11 +1,21 @@
 import { useState } from 'react'
+import { X } from 'lucide-react'
 import storage from '../storage'
-import { applyTheme, applyAccent, ACCENT_OPTIONS } from '../utils/theme'
+import { applyTheme, applyAccent, withTransition, ACCENT_OPTIONS } from '../utils/theme'
+import Segmented from './Segmented'
 
 export default function SettingsPanel({ onClose }) {
   const [accent,    setAccent]    = useState(() => storage.get('accent')    || 'yellow')
   const [colorMode, setColorMode] = useState(() => storage.get('colorMode') || 'system')
   const [tempUnit,  setTempUnit]  = useState(() => storage.get('tempUnit')  || 'F')
+  const [closing,   setClosing]   = useState(false)
+
+  // Play the exit animation, then unmount.
+  function close() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return onClose()
+    setClosing(true)
+    setTimeout(onClose, 160)
+  }
 
   function handleNameChange(e) {
     storage.set('userName', e.target.value)
@@ -19,13 +29,13 @@ export default function SettingsPanel({ onClose }) {
   function handleAccentChange(key) {
     setAccent(key)
     storage.set('accent', key)
-    applyAccent(key)
+    withTransition(() => applyAccent(key))
   }
 
   function handleModeChange(mode) {
     setColorMode(mode)
     storage.set('colorMode', mode)
-    applyTheme(mode)
+    withTransition(() => applyTheme(mode))
   }
 
   function handleTempUnitChange(unit) {
@@ -38,17 +48,20 @@ export default function SettingsPanel({ onClose }) {
   }
 
   return (
-    <div className="settings-overlay" onClick={onClose}>
+    <div className={`settings-overlay${closing ? ' is-closing' : ''}`} onClick={close}>
       <div className="settings-panel" onClick={(e) => e.stopPropagation()}>
         <div className="settings-header">
           <h2>Settings</h2>
-          <button className="btn-icon" onClick={onClose} aria-label="Close settings">✕</button>
+          <button className="btn-icon" onClick={close} aria-label="Close settings">
+            <X size={16} strokeWidth={1.75} />
+          </button>
         </div>
 
         {/* Name */}
         <div className="settings-section">
-          <label className="settings-label">Your name</label>
+          <label className="settings-label" htmlFor="settings-name">Your name</label>
           <input
+            id="settings-name"
             className="settings-input"
             type="text"
             defaultValue={storage.get('userName') || ''}
@@ -61,56 +74,52 @@ export default function SettingsPanel({ onClose }) {
 
         {/* Theme */}
         <div className="settings-section">
-          <label className="settings-label">Theme</label>
+          <p className="settings-label">Accent</p>
           <div className="settings-accent-swatches">
             {ACCENT_OPTIONS.map((opt) => (
               <button
                 key={opt.key}
                 className={`accent-swatch ${accent === opt.key ? 'active' : ''}`}
-                style={{ '--swatch-color': opt.gradient }}
+                style={{ '--swatch-color': opt.color }}
                 onClick={() => handleAccentChange(opt.key)}
                 title={opt.label}
                 aria-label={opt.label}
+                aria-pressed={accent === opt.key}
               />
             ))}
           </div>
-          <p className="settings-hint">Sets the accent and the background wash.</p>
         </div>
 
         {/* Color mode */}
         <div className="settings-section">
-          <label className="settings-label">Appearance</label>
-          <div className="settings-mode-pills">
-            {['light', 'dark', 'system'].map((mode) => (
-              <button
-                key={mode}
-                className={`mode-pill ${colorMode === mode ? 'active' : ''}`}
-                onClick={() => handleModeChange(mode)}
-              >
-                {mode.charAt(0).toUpperCase() + mode.slice(1)}
-              </button>
-            ))}
-          </div>
+          <p className="settings-label">Appearance</p>
+          <Segmented
+            block
+            label="Appearance"
+            value={colorMode}
+            onChange={handleModeChange}
+            options={[
+              { value: 'light', label: 'Light' },
+              { value: 'dark', label: 'Dark' },
+              { value: 'system', label: 'System' },
+            ]}
+          />
         </div>
 
         {/* Temperature unit */}
         <div className="settings-section">
-          <label className="settings-label">Temperature unit</label>
-          <div className="settings-mode-pills">
-            {[
-              { key: 'F', label: '°F' },
-              { key: 'C', label: '°C' },
-              { key: 'K', label: 'K' },
-            ].map(({ key, label }) => (
-              <button
-                key={key}
-                className={`mode-pill ${tempUnit === key ? 'active' : ''}`}
-                onClick={() => handleTempUnitChange(key)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          <p className="settings-label">Temperature unit</p>
+          <Segmented
+            block
+            label="Temperature unit"
+            value={tempUnit}
+            onChange={handleTempUnitChange}
+            options={[
+              { value: 'F', label: '°F' },
+              { value: 'C', label: '°C' },
+              { value: 'K', label: 'K' },
+            ]}
+          />
         </div>
       </div>
     </div>

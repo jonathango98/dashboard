@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import './BlackjackWidget.css'
 
 const SUITS = ['♠', '♥', '♦', '♣']
 const VALUES = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K']
@@ -28,15 +29,7 @@ function total(hand) {
 function Card({ card, hidden }) {
   const red = card?.s === '♥' || card?.s === '♦'
   return (
-    <div style={{
-      width: 28, height: 40, borderRadius: 4, flexShrink: 0,
-      display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-      background: hidden ? 'var(--border)' : 'var(--bg-card)',
-      border: `1px solid var(--border)`,
-      color: hidden ? 'transparent' : (red ? '#EF4444' : 'var(--text-primary)'),
-      fontSize: hidden ? 13 : 10, fontWeight: 700,
-      fontFamily: 'DM Mono, monospace', lineHeight: 1.1,
-    }}>
+    <div className={`bj-card${hidden ? ' bj-card--hidden' : ''}${red ? ' bj-card--red' : ''}`}>
       {hidden ? '?' : <><span>{card.v}</span><span>{card.s}</span></>}
     </div>
   )
@@ -54,14 +47,6 @@ function Hand({ cards, hideFirst }) {
       ))}
     </div>
   )
-}
-
-function btn(bg, color, flex) {
-  return {
-    flex: flex || undefined, background: bg, color, border: 'none',
-    borderRadius: 6, padding: '5px 10px', fontSize: 11, fontWeight: 600,
-    cursor: 'pointer', fontFamily: 'Plus Jakarta Sans, sans-serif',
-  }
 }
 
 export default function BlackjackWidget() {
@@ -124,84 +109,52 @@ export default function BlackjackWidget() {
   }
 
   const resultLabel = {
-    win: '🎉 You win!',
-    lose: '💀 Dealer wins',
-    push: '🤝 Push',
-    blackjack: '🃏 Blackjack!',
-    bust: '💥 Bust!',
+    win: 'You win',
+    lose: 'Dealer wins',
+    push: 'Push',
+    blackjack: 'Blackjack',
+    bust: 'Bust',
   }[result]
 
-  const resultColor = ['win', 'blackjack'].includes(result) ? '#4ADE80'
-    : result === 'push' ? 'var(--text-secondary)'
-    : '#F87171'
+  const resultColor = result === 'push' || ['win', 'blackjack'].includes(result)
+    ? 'var(--text-primary)'
+    : 'var(--danger)'
 
   const showDealerFull = phase === 'done'
 
   return (
-    <div style={{
-      width: '100%', height: '100%', borderRadius: 'inherit', boxSizing: 'border-box',
-      background: 'var(--bg-card)', padding: '8px 10px', overflow: 'hidden',
-      display: 'flex', flexDirection: 'column', gap: 4,
-      fontFamily: 'Plus Jakarta Sans, sans-serif', color: 'var(--text-primary)',
-    }}>
-      {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: 1.5, opacity: 0.6, textTransform: 'uppercase' }}>
-          Blackjack
-        </div>
-        <div style={{ display: 'flex', gap: 6, fontFamily: 'DM Mono, monospace', fontSize: 9 }}>
-          <span style={{ color: '#4ADE80' }}>{stats.w}W</span>
-          <span style={{ color: '#F87171' }}>{stats.l}L</span>
-          <span style={{ color: 'var(--text-secondary)' }}>{stats.p}P</span>
-        </div>
-      </div>
+    <div className="bj">
+      <div className="bj-tally">{stats.w}W {stats.l}L {stats.p}P</div>
 
-      {/* Dealer hand */}
       {phase !== 'idle' && (
         <div>
-          <div style={{ fontSize: 9, opacity: 0.5, marginBottom: 2 }}>
-            DEALER {showDealerFull ? `— ${total(dealer)}` : ''}
-          </div>
+          <div className="bj-label">Dealer{showDealerFull ? ` · ${total(dealer)}` : ''}</div>
           <Hand cards={dealer} hideFirst={!showDealerFull} />
         </div>
       )}
 
-      {/* Player hand */}
       {phase !== 'idle' && (
         <div style={{ flex: 1, minHeight: 0 }}>
-          <div style={{ fontSize: 9, opacity: 0.5, marginBottom: 2 }}>YOU — {total(player)}</div>
+          <div className="bj-label">You · {total(player)}</div>
           <Hand cards={player} />
         </div>
       )}
 
-      {/* Idle placeholder */}
-      {phase === 'idle' && (
-        <div style={{
-          flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center',
-          flexDirection: 'column', gap: 4, opacity: 0.45,
-        }}>
-          <div style={{ fontSize: 32 }}>🃏</div>
-          <div style={{ fontSize: 10 }}>Press deal to play</div>
-        </div>
-      )}
+      {phase === 'idle' && <div className="bj-idle">Press deal to play</div>}
 
-      {/* Result message */}
       {result && (
-        <div style={{ textAlign: 'center', fontSize: 12, fontWeight: 700, color: resultColor }}>
-          {resultLabel}
-        </div>
+        <div className="bj-result" style={{ color: resultColor }}>{resultLabel}</div>
       )}
 
-      {/* Controls */}
-      <div style={{ display: 'flex', gap: 4 }}>
+      <div className="bj-controls">
         {phase === 'playing' ? (
           <>
-            <button onClick={hit} style={btn('var(--accent)', '#111', 1)}>Hit</button>
-            <button onClick={stand} style={btn('var(--border)', 'var(--text-primary)', 1)}>Stand</button>
+            <button className="bj-btn bj-btn--accent" onClick={hit}>Hit</button>
+            <button className="bj-btn" onClick={stand}>Stand</button>
           </>
         ) : (
-          <button onClick={deal} style={btn('var(--accent)', '#111', 1)}>
-            {phase === 'done' ? 'New Game' : 'Deal'}
+          <button className="bj-btn bj-btn--accent" onClick={deal}>
+            {phase === 'done' ? 'New game' : 'Deal'}
           </button>
         )}
       </div>

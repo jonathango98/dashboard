@@ -17,14 +17,11 @@
   cursor: pointer;
   gap: 4px;
   text-align: center;
-}
-
-.sunarc-empty-icon {
-  font-size: 18px;
+  color: var(--text-secondary);
 }
 
 .sunarc-empty-text {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-secondary);
 }
 
@@ -36,33 +33,31 @@
 }
 
 .sunarc-path {
-  stroke: var(--border);
+  stroke: var(--border-strong);
   stroke-width: 2;
   stroke-linecap: round;
 }
 
 .sunarc-dot {
   fill: var(--accent);
-  filter: drop-shadow(0 0 4px var(--accent-glow));
-  transition: cx 0.4s ease, cy 0.4s ease;
+  transition: cx var(--dur-slow) var(--ease-out), cy var(--dur-slow) var(--ease-out);
 }
 
 .sunarc-dot--dim {
   fill: var(--text-secondary);
   opacity: 0.5;
-  filter: none;
 }
 
 .sunarc-time {
-  font-family: 'DM Mono', monospace;
-  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
   fill: var(--text-secondary);
 }
 
 .sunarc-label {
-  font-family: 'DM Mono', monospace;
-  font-size: 11px;
-  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--text-secondary);
   line-height: 1;
   white-space: nowrap;
 }

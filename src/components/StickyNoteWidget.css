@@ -1,0 +1,232 @@
+/* ── Sticky note widget ── */
+.sticky-widget {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.sticky-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  flex-shrink: 0;
+}
+
+.sticky-spacer { flex: 1; }
+
+.sticky-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sticky-char-count {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  margin-right: 4px;
+}
+
+.sticky-divider {
+  height: 1px;
+  background: var(--border);
+  flex-shrink: 0;
+}
+
+.sticky-textarea {
+  flex: 1;
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  resize: none;
+  padding: 12px 16px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-primary);
+}
+
+.sticky-textarea::placeholder {
+  color: var(--text-secondary);
+}
+
+.sticky-btn {
+  height: 26px;
+  padding: 0 10px;
+  font-size: 12px;
+  box-shadow: none;
+}
+
+.sticky-preview {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 16px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-primary);
+}
+
+.sticky-preview-p {
+  margin: 0 0 2px;
+}
+
+.sticky-preview-list {
+  margin: 4px 0;
+  padding-left: 20px;
+}
+
+.sticky-preview-ul {
+  list-style: disc;
+}
+
+.sticky-preview-ol {
+  list-style: decimal;
+}
+
+.sticky-preview-empty {
+  color: var(--text-secondary);
+}
+
+
+/* ── Sticky checklist tab ── */
+.sticky-checklist {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.sticky-checklist-list {
+  list-style: none;
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 12px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sticky-checklist-empty {
+  color: var(--text-secondary);
+  font-size: 13px;
+  padding: 8px 4px;
+}
+
+.sticky-checklist-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px;
+  border-radius: var(--radius-control);
+  transition: background var(--dur-fast) ease;
+}
+
+.sticky-checklist-item:hover {
+  background: var(--bg-hover);
+}
+
+.sticky-checklist-item:hover .sticky-checklist-delete {
+  opacity: 1;
+}
+
+.sticky-checklist-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.sticky-checklist-checkbox {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.sticky-checklist-text {
+  flex: 1;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-primary);
+  word-break: break-word;
+}
+
+.sticky-checklist-item.checked .sticky-checklist-text {
+  text-decoration: line-through;
+  color: var(--text-secondary);
+}
+
+.sticky-checklist-delete {
+  display: inline-flex;
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 2px;
+  opacity: 0;
+  transition: opacity var(--dur-fast) ease, color var(--dur-fast) ease;
+  flex-shrink: 0;
+}
+
+.sticky-checklist-delete:hover,
+.sticky-checklist-delete:focus-visible {
+  color: var(--danger);
+  opacity: 1;
+}
+
+.sticky-checklist-form {
+  display: flex;
+  gap: 6px;
+  padding: 8px 12px 12px;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.sticky-checklist-input {
+  flex: 1;
+  min-width: 0;
+  background: var(--bg-sunken);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  height: 32px;
+  padding: 0 10px;
+  font-size: 13px;
+  outline: none;
+  transition: border-color var(--dur-fast) ease;
+}
+
+.sticky-checklist-input:focus {
+  border-color: var(--focus-ring);
+}
+
+.sticky-checklist-add {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-control);
+  border: none;
+  background: var(--accent);
+  color: var(--accent-fg);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out);
+}
+
+.sticky-checklist-add:hover {
+  background: color-mix(in oklab, var(--accent) 88%, var(--text-primary));
+}
+
+.sticky-checklist-add:active { transform: scale(0.97); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sticky-checklist-add:active { transform: none; }
+}

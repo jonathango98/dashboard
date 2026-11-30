@@ -1,11 +1,13 @@
 import { useState, useEffect, useRef } from 'react'
+import { Sunrise, Sun, Moon } from 'lucide-react'
 import storage from '../storage'
+import './GreetingWidget.css'
 
 function getGreeting() {
   const h = new Date().getHours()
-  if (h < 12) return { text: 'Good morning', icon: '☀️' }
-  if (h < 17) return { text: 'Good afternoon', icon: '🌤️' }
-  return { text: 'Good evening', icon: '🌙' }
+  if (h < 12) return { text: 'Good morning', Icon: Sunrise }
+  if (h < 17) return { text: 'Good afternoon', Icon: Sun }
+  return { text: 'Good evening', Icon: Moon }
 }
 
 export default function GreetingWidget() {
@@ -58,10 +60,8 @@ export default function GreetingWidget() {
 
   return (
     <div className="greeting-widget">
-      <div className="greeting-accent-bar" />
       <div className="greeting-content">
         <div className="greeting-line">
-          <span className="greeting-icon">{greeting.icon}</span>
           <span className="greeting-salutation">{greeting.text}, </span>
           {editing ? (
             <input
@@ -81,7 +81,7 @@ export default function GreetingWidget() {
             </button>
           )}
         </div>
-        <div className="greeting-date">{dateStr}</div>
+        <div className="greeting-date"><greeting.Icon size={14} strokeWidth={1.75} aria-hidden />{dateStr}</div>
       </div>
     </div>
   )

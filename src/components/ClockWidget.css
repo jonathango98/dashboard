@@ -1,0 +1,43 @@
+/* ── Clock widget ── */
+.clock-widget {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.clock-time {
+  display: flex;
+  align-items: baseline;
+  gap: 1px;
+  font-variant-numeric: tabular-nums;
+}
+
+.clock-hm {
+  font-size: 28px;
+  font-weight: 500;
+  color: var(--text-primary);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.clock-colon {
+  font-size: 28px;
+  font-weight: 500;
+  color: var(--text-primary);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  transition: opacity var(--dur-fast);
+}
+
+.clock-colon--hidden {
+  opacity: 0;
+}
+
+.clock-ampm {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-left: 3px;
+  align-self: flex-end;
+  margin-bottom: 3px;
+}

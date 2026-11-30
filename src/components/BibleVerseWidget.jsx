@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
+import { Settings2, BookOpen, CircleAlert } from 'lucide-react'
 import storage from '../storage'
+import './BibleVerseWidget.css'
 
 const TRANSLATIONS = ['NIV', 'NLT', 'ESV']
 const PREF_KEY = 'bible-translation'
@@ -29,15 +31,6 @@ async function fetchVerse(translation) {
   const data = await res.json()
   if (!data.text || !data.reference) throw new Error('Could not parse verse')
   return { text: data.text, reference: data.reference, version: translation }
-}
-
-function GearIcon() {
-  return (
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="3" />
-      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-    </svg>
-  )
 }
 
 export default function BibleVerseWidget() {
@@ -94,7 +87,7 @@ export default function BibleVerseWidget() {
         title="Change translation"
         aria-label="Change translation"
       >
-        <GearIcon />
+        <Settings2 size={14} strokeWidth={1.75} aria-hidden />
       </button>
       {gearOpen && (
         <div className="bible-gear-dropdown">
@@ -115,6 +108,7 @@ export default function BibleVerseWidget() {
   if (loading) {
     return (
       <div className="bible-widget bible-loading">
+        <BookOpen size={16} strokeWidth={1.75} aria-hidden />
         <span className="bible-loading-text">Loading verse…</span>
       </div>
     )
@@ -124,6 +118,7 @@ export default function BibleVerseWidget() {
     return (
       <div className="bible-widget bible-empty">
         {gearMenu}
+        <CircleAlert size={16} strokeWidth={1.75} aria-hidden />
         <span className="bible-empty-text">Couldn't load today's verse</span>
       </div>
     )
@@ -132,7 +127,6 @@ export default function BibleVerseWidget() {
   return (
     <div className="bible-widget">
       {gearMenu}
-      <div className="bible-quote-mark">"</div>
       <div className="bible-text-area">
         <p className="bible-text">“{verse.text}”</p>
       </div>

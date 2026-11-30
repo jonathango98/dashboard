@@ -1,14 +1,16 @@
 import { useState, useEffect, useCallback, useRef, useId } from 'react'
 import { createPortal } from 'react-dom'
+import { MapPin, Car, TriangleAlert, Navigation } from 'lucide-react'
 import { api } from '../api'
 import storage from '../storage'
+import './DriveWidget.css'
 
 const REFRESH_INTERVAL = 5 * 60 * 1000 // 5 minutes
 
 const TRAFFIC_COLORS = {
-  light:    '#22C55E',
-  moderate: '#F5C518',
-  heavy:    '#EF4444',
+  light:    'var(--success)',
+  moderate: 'var(--warning)',
+  heavy:    'var(--danger)',
 }
 
 const TRAFFIC_LABELS = {
@@ -137,7 +139,7 @@ export default function DriveWidget({ instanceId }) {
     return (
       <div className="drive-widget drive-empty-new" ref={anchorRef}>
         <button className="drive-set-prompt" onClick={() => setShowEdit(true)}>
-          <span>📍</span>
+          <MapPin size={16} strokeWidth={1.75} aria-hidden />
           <span>Set destination</span>
         </button>
         {showEdit && (
@@ -155,7 +157,7 @@ export default function DriveWidget({ instanceId }) {
   if (loading && !data) {
     return (
       <div className="drive-widget drive-loading-new">
-        <span className="drive-loading-icon">🚗</span>
+        <Car size={16} strokeWidth={1.75} aria-hidden />
         <span className="drive-loading-text">Getting ETA…</span>
       </div>
     )
@@ -164,9 +166,9 @@ export default function DriveWidget({ instanceId }) {
   if (error && !data) {
     return (
       <div className="drive-widget drive-empty-new" ref={anchorRef}>
-        <span>⚠️</span>
-        <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>Couldn't load</span>
-        <button className="drive-set-prompt" style={{ fontSize: 11 }} onClick={() => setShowEdit(true)}>Edit</button>
+        <TriangleAlert size={16} strokeWidth={1.75} aria-hidden />
+        <span className="drive-loading-text">Couldn't load</span>
+        <button className="drive-set-prompt" onClick={() => setShowEdit(true)}>Edit</button>
         {showEdit && (
           <EditPopover
             anchor={anchorRef.current}
@@ -195,7 +197,8 @@ export default function DriveWidget({ instanceId }) {
         onClick={() => setShowEdit(true)}
         title="Edit destination"
       >
-        🏠 {config.label || config.destination.split(',')[0]}
+        <Navigation size={14} strokeWidth={1.75} aria-hidden />
+        <span>{config.label || config.destination.split(',')[0]}</span>
       </button>
       {data && (
         <a

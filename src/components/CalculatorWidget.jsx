@@ -1,4 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
+import { Delete } from 'lucide-react'
+import './CalculatorWidget.css'
 
 const BUTTONS = [
   ['C', '⌫', '%', '/'],
@@ -127,7 +129,7 @@ export default function CalculatorWidget() {
               onClick={() => press(btn)}
               aria-label={btn === '⌫' ? 'Backspace' : btn === '±' ? 'Toggle sign' : undefined}
             >
-              {btn === '*' ? '×' : btn === '/' ? '÷' : btn}
+              {btn === '⌫' ? <Delete size={18} strokeWidth={1.75} aria-hidden /> : btn === '*' ? '×' : btn === '/' ? '÷' : btn}
             </button>
           ))
         )}

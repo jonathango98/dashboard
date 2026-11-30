@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef, useId } from 'react'
 import { createPortal } from 'react-dom'
+import { CalendarDays } from 'lucide-react'
 import storage from '../storage'
+import './CountdownWidget.css'
 
 function calcParts(targetDate) {
   const now = Date.now()
@@ -38,29 +40,29 @@ function EditPopover({ anchor, config, onSave, onCancel }) {
   }
 
   return createPortal(
-    <div className="drive-popover" style={style}>
+    <div className="cd-popover" style={style}>
       <form onSubmit={handleSave}>
-        <label className="drive-popover-label" htmlFor={labelId}>Label</label>
+        <label className="cd-popover-label" htmlFor={labelId}>Label</label>
         <input
           id={labelId}
-          className="drive-popover-input"
+          className="cd-popover-input"
           value={label}
           onChange={(e) => setLabel(e.target.value)}
           placeholder="Our anniversary, Trip to Paris…"
           maxLength={40}
           autoFocus
         />
-        <label className="drive-popover-label" htmlFor={dateId}>Date</label>
+        <label className="cd-popover-label" htmlFor={dateId}>Date</label>
         <input
           id={dateId}
-          className="drive-popover-input"
+          className="cd-popover-input"
           type="date"
           value={date}
           onChange={(e) => setDate(e.target.value)}
         />
-        <div className="drive-popover-actions">
-          <button type="submit" className="drive-popover-save" disabled={!date || !label.trim()}>Save</button>
-          <button type="button" className="drive-popover-cancel" onClick={onCancel}>Cancel</button>
+        <div className="cd-popover-actions">
+          <button type="submit" className="btn-accent" disabled={!date || !label.trim()}>Save</button>
+          <button type="button" className="btn" onClick={onCancel}>Cancel</button>
         </div>
       </form>
     </div>,
@@ -72,7 +74,7 @@ export default function CountdownWidget({ instanceId }) {
   const storageKey = `countdown-${instanceId}`
   const [config, setConfig] = useState(() => storage.get(storageKey) || null)
   const [parts, setParts] = useState(null)
-  const [showEdit, setShowEdit] = useState(!storage.get(storageKey))
+  const [showEdit, setShowEdit] = useState(false)
   const anchorRef = useRef(null)
 
   useEffect(() => {
@@ -91,8 +93,8 @@ export default function CountdownWidget({ instanceId }) {
   if (!config) {
     return (
       <div className="countdown-widget countdown-empty" ref={anchorRef}>
-        <button className="drive-set-prompt" onClick={() => setShowEdit(true)}>
-          <span>📅</span>
+        <button className="countdown-set" onClick={() => setShowEdit(true)}>
+          <CalendarDays size={16} strokeWidth={1.75} aria-hidden />
           <span>Set date</span>
         </button>
         {showEdit && anchorRef.current && (

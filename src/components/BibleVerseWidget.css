@@ -1,0 +1,133 @@
+/* ── Bible verse widget ── */
+.bible-widget {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 24px;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.bible-loading,
+.bible-empty {
+  align-items: center;
+  text-align: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--text-secondary);
+}
+
+.bible-loading-text,
+.bible-empty-text {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.bible-text-area {
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.bible-text-area::-webkit-scrollbar { display: none; }
+
+.bible-text {
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--text-primary);
+  line-height: 1.55;
+  text-align: left;
+}
+
+.bible-ref-row {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 8px;
+}
+
+.bible-reference {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-left: auto;
+}
+
+/* Gear icon */
+.bible-gear-wrap {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 5;
+  opacity: 0;
+  transition: opacity var(--dur-fast) ease;
+}
+
+.bible-widget:hover .bible-gear-wrap,
+.bible-gear-wrap:focus-within {
+  opacity: 1;
+}
+
+.bible-gear-btn {
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out);
+}
+
+.bible-gear-btn:hover {
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+.bible-gear-btn:active { transform: scale(0.97); }
+
+@media (prefers-reduced-motion: reduce) {
+  .bible-gear-btn:active { transform: none; }
+}
+
+.bible-gear-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 10;
+  box-shadow: var(--shadow-overlay);
+}
+
+.bible-gear-option {
+  background: none;
+  border: none;
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  border-radius: 6px;
+  text-align: left;
+  transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+
+.bible-gear-option:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.bible-gear-option.active {
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}

@@ -5,6 +5,7 @@ import SettingsPanel from './components/SettingsPanel'
 import { useLayout } from './hooks/useLayout'
 import storage from './storage'
 import { applyTheme, applyAccent } from './utils/theme'
+import { Settings2 } from 'lucide-react'
 
 export default function App({ onReady }) {
   const [isEditMode, setIsEditMode] = useState(false)
@@ -55,18 +56,18 @@ export default function App({ onReady }) {
   return (
     <div className={`app${isEditMode ? ' edit-mode' : ''}`}>
       <div className="topbar">
-<div className="topbar-right">
+        <div className="topbar-right">
           {!isEditMode ? (
             <>
               <button className="btn-ghost" onClick={() => setIsEditMode(true)}>
-                Edit Layout
+                Edit layout
               </button>
               <button
                 className="btn-icon"
                 onClick={() => setIsSettingsOpen(true)}
                 aria-label="Settings"
               >
-                ⚙
+                <Settings2 size={16} strokeWidth={1.75} />
               </button>
             </>
           ) : (

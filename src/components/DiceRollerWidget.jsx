@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
+import Segmented from './Segmented'
 import storage from '../storage'
 import './DiceRollerWidget.css'
 
@@ -47,8 +48,7 @@ export default function DiceRollerWidget() {
     }
   }, [])
 
-  function handleTypeSelect(e, type) {
-    e.stopPropagation()
+  function handleTypeSelect(type) {
     if (rolling || type === die) return
     setDie(type)
     setPrev(null)
@@ -82,16 +82,14 @@ export default function DiceRollerWidget() {
 
   return (
     <div className="dice-widget" onClick={handleRoll} title={isCoin ? 'Click to flip' : 'Click to roll'}>
-      <div className="dice-type-row">
-        {DIE_TYPES.map((type) => (
-          <button
-            key={type}
-            className={`dice-type-btn${die === type ? ' dice-type-btn--active' : ''}`}
-            onClick={(e) => handleTypeSelect(e, type)}
-          >
-            {type === 'coin' ? 'coin' : `d${type}`}
-          </button>
-        ))}
+      <div className="dice-type-row" onClick={(e) => e.stopPropagation()}>
+        <Segmented
+          block
+          label="Die type"
+          value={die}
+          onChange={handleTypeSelect}
+          options={DIE_TYPES.map((t) => ({ value: t, label: t === 'coin' ? 'Coin' : `d${t}` }))}
+        />
       </div>
 
       <div className="dice-face-area">
@@ -120,7 +118,7 @@ export default function DiceRollerWidget() {
         {isCoin
           ? rolling
             ? 'flipping…'
-            : `${side === 'heads' ? 'HEADS' : 'TAILS'}${prev ? ` · prev ${prev}` : ''}`
+            : `${side === 'heads' ? 'Heads' : 'Tails'}${prev ? ` · prev ${prev}` : ''}`
           : prev !== null
             ? `prev ${prev}`
             : ' '}

@@ -1,14 +1,17 @@
 import { useState, useEffect, useMemo, useRef, useId } from 'react'
 import { createPortal } from 'react-dom'
 import { format } from 'date-fns'
+import { Sparkles, RefreshCw, Download } from 'lucide-react'
 import { api } from '../api'
 import storage from '../storage'
+import './MeshGradientWidget.css'
 
 // The gradient of the day is mixed by the backend colourist (Gemini working
 // to a brief the date picks) and cached per day + 6-hour block, so every tab
 // sees the same palette all morning. Everything below is the offline
 // fallback: it follows the same brief the backend does, so a dropped request
 // still lands on today's colours instead of yesterday's.
+const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1)
 const BLOCKS = ['night', 'morning', 'afternoon', 'evening'] // idx = floor(hour / 6)
 
 // Must match backend/routes/gradient.js — the hue anchor advances by the
@@ -448,7 +451,7 @@ export default function MeshGradientWidget({ instanceId }) {
               className="gradient-block gradient-name"
               title={dailyColors && daily?.note ? daily.note : undefined}
             >
-              {dailyColors && daily?.name ? daily.name : block}
+              {cap(dailyColors && daily?.name ? daily.name : block)}
             </span>
             <span className="gradient-date">{dateStr}</span>
           </>
@@ -460,7 +463,7 @@ export default function MeshGradientWidget({ instanceId }) {
         title="Generate colors from a text prompt"
         aria-label="Generate colors from a text prompt"
       >
-        ✨
+        <Sparkles size={14} strokeWidth={1.75} aria-hidden />
       </button>
       <button
         className="gradient-refresh"
@@ -468,7 +471,7 @@ export default function MeshGradientWidget({ instanceId }) {
         title="Refresh gradient"
         aria-label="Refresh gradient"
       >
-        ↻
+        <RefreshCw size={14} strokeWidth={1.75} aria-hidden />
       </button>
       <button
         className="gradient-download"
@@ -476,7 +479,7 @@ export default function MeshGradientWidget({ instanceId }) {
         title="Download as 1920×1080 wallpaper"
         aria-label="Download as wallpaper"
       >
-        ↓
+        <Download size={14} strokeWidth={1.75} aria-hidden />
       </button>
       {showPrompt && anchorRef.current && (
         <PromptPopover

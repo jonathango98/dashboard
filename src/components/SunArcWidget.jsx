@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from 'react'
+import { MapPin } from 'lucide-react'
 import storage from '../storage'
 import './SunArcWidget.css'
 
@@ -117,7 +118,7 @@ export default function SunArcWidget() {
         onClick={requestLocation}
         title={locError === 'denied' ? 'Location denied — click to retry' : 'Click to enable location'}
       >
-        <span className="sunarc-empty-icon">📍</span>
+        <MapPin size={16} strokeWidth={1.75} aria-hidden />
         <span className="sunarc-empty-text">Click to enable location</span>
       </button>
     )

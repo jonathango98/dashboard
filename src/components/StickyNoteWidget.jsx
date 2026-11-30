@@ -1,5 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
+import { Eye, Pencil, Copy, Check, X, Plus } from 'lucide-react'
 import storage from '../storage'
+import Segmented from './Segmented'
+import './StickyNoteWidget.css'
 
 // ── Notes helpers ────────────────────────────────────────────────────────────
 
@@ -166,18 +169,13 @@ export default function StickyNoteWidget({ instanceId }) {
   return (
     <div className="sticky-widget">
       <div className="sticky-header">
-        <span className="sticky-header-icon">📝</span>
-
-        <div className="sticky-tabs">
-          <button
-            className={`sticky-tab${tab === 'notes' ? ' active' : ''}`}
-            onClick={() => setTab('notes')}
-          >Notes</button>
-          <button
-            className={`sticky-tab${tab === 'checklist' ? ' active' : ''}`}
-            onClick={() => setTab('checklist')}
-          >Checklist</button>
-        </div>
+        <Segmented
+          label="Sticky mode"
+          value={tab}
+          onChange={setTab}
+          options={[{ value: 'notes', label: 'Notes' }, { value: 'checklist', label: 'Checklist' }]}
+        />
+        <div className="sticky-spacer" />
 
         {tab === 'notes' && (
           <div className="sticky-header-actions">
@@ -185,18 +183,21 @@ export default function StickyNoteWidget({ instanceId }) {
               {text.trim() === '' ? 0 : text.trim().split(/\s+/).length}
             </span>
             <button
-              className={`sticky-btn${preview ? ' sticky-btn-active' : ''}`}
+              className="btn-icon"
               onClick={() => setPreview(p => !p)}
-              title="Toggle preview"
+              title={preview ? 'Edit' : 'Preview'}
+              aria-label={preview ? 'Edit' : 'Preview'}
+              aria-pressed={preview}
             >
-              {preview ? 'Edit' : 'Preview'}
+              {preview ? <Pencil size={16} strokeWidth={1.75} aria-hidden /> : <Eye size={16} strokeWidth={1.75} aria-hidden />}
             </button>
             <button
-              className={`sticky-btn${copied ? ' sticky-btn-copied' : ''}`}
+              className="btn-icon"
               onClick={handleCopy}
               title="Copy as WhatsApp message"
+              aria-label="Copy as WhatsApp message"
             >
-              {copied ? 'Copied!' : 'Copy'}
+              {copied ? <Check size={16} strokeWidth={1.75} aria-hidden /> : <Copy size={16} strokeWidth={1.75} aria-hidden />}
               <span aria-live="polite" className="sr-only">{copied ? 'Copied to clipboard' : ''}</span>
             </button>
           </div>
@@ -206,7 +207,7 @@ export default function StickyNoteWidget({ instanceId }) {
           <div className="sticky-header-actions">
             <span className="sticky-char-count">{checkedCount}/{items.length}</span>
             {checkedCount > 0 && (
-              <button className="sticky-btn" onClick={handleClearChecked} title="Remove checked items">
+              <button className="btn sticky-btn" onClick={handleClearChecked} title="Remove checked items">
                 Clear done
               </button>
             )}
@@ -258,7 +259,7 @@ export default function StickyNoteWidget({ instanceId }) {
                   onClick={() => handleDeleteItem(item.id)}
                   title="Remove"
                   aria-label="Remove item"
-                >×</button>
+                ><X size={14} strokeWidth={1.75} aria-hidden /></button>
               </li>
             ))}
           </ul>
@@ -270,7 +271,7 @@ export default function StickyNoteWidget({ instanceId }) {
               onChange={e => setNewItemText(e.target.value)}
               placeholder="Add an item…"
             />
-            <button type="submit" className="sticky-checklist-add" title="Add item" aria-label="Add item">+</button>
+            <button type="submit" className="sticky-checklist-add" title="Add item" aria-label="Add item"><Plus size={16} strokeWidth={1.75} aria-hidden /></button>
           </form>
         </div>
       )}

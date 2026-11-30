@@ -122,10 +122,10 @@ export default function VirtualPetWidget({ instanceId }) {
               onClick={() => pickChar(n)}
               aria-label={`Select character ${n}`}
               style={{
-                width: 22, height: 22, borderRadius: 4, border: 'none', cursor: 'pointer', fontSize: 11, fontWeight: 600,
-                background: char === n ? 'var(--accent)' : 'var(--bg-card)',
-                color: char === n ? '#fff' : 'var(--fg)',
-                opacity: 0.9,
+                width: 24, height: 24, borderRadius: 'var(--radius-control)', border: '1px solid var(--border)', cursor: 'pointer', fontSize: 12, fontWeight: 500,
+                background: char === n ? 'var(--bg-inverse)' : 'var(--bg-card)',
+                color: char === n ? 'var(--text-inverse)' : 'var(--text-primary)',
+                transition: 'background var(--dur-fast), color var(--dur-fast)',
               }}
             >
               {n}

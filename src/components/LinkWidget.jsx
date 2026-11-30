@@ -1,5 +1,8 @@
 import { useState } from 'react'
+import { Link2, Pencil } from 'lucide-react'
 import storage from '../storage'
+import Segmented from './Segmented'
+import './LinkWidget.css'
 
 function getFaviconUrl(url) {
   try {
@@ -86,18 +89,14 @@ export default function LinkWidget({ instanceId }) {
           onKeyDown={handleKeyDown}
           placeholder="Title (optional)"
         />
-        <div className="link-widget-display-toggle">
-          {['icon', 'name'].map((mode) => (
-            <button
-              key={mode}
-              type="button"
-              className={`link-widget-display-opt react-grid-layout-cancel${displayDraft === mode ? ' active' : ''}`}
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => setDisplayDraft(mode)}
-            >
-              {mode === 'icon' ? 'Icon' : 'Name'}
-            </button>
-          ))}
+        <div className="link-widget-display-toggle react-grid-layout-cancel" onMouseDown={(e) => e.preventDefault()}>
+          <Segmented
+            block
+            label="Display"
+            value={displayDraft}
+            onChange={setDisplayDraft}
+            options={[{ value: 'icon', label: 'Icon' }, { value: 'name', label: 'Name' }]}
+          />
         </div>
       </div>
     )
@@ -123,7 +122,7 @@ export default function LinkWidget({ instanceId }) {
             onError={(e) => { e.currentTarget.style.display = 'none' }}
           />
         ) : (
-          <span className="link-widget-empty-icon">🔗</span>
+          <Link2 className="link-widget-empty-icon" size={24} strokeWidth={1.75} aria-hidden />
         )}
       </a>
       <button
@@ -132,7 +131,7 @@ export default function LinkWidget({ instanceId }) {
         title="Edit link"
         aria-label="Edit link"
       >
-        ✎
+        <Pencil size={12} strokeWidth={1.75} aria-hidden />
       </button>
     </div>
   )

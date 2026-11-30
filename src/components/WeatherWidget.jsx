@@ -1,29 +1,31 @@
 import { useState, useEffect, useCallback } from 'react'
+import { Sun, Cloud, CloudRain, CloudDrizzle, CloudLightning, CloudSnow, CloudFog, Wind, Tornado, Thermometer, MapPin, TriangleAlert } from 'lucide-react'
 import { api } from '../api'
 import storage from '../storage'
+import './WeatherWidget.css'
 
 const REFRESH_INTERVAL = 10 * 60 * 1000 // 10 minutes
 
 const CONDITION_ICONS = {
-  Clear: '☀️',
-  Clouds: '☁️',
-  Rain: '🌧️',
-  Drizzle: '🌦️',
-  Thunderstorm: '⛈️',
-  Snow: '❄️',
-  Mist: '🌫️',
-  Fog: '🌫️',
-  Haze: '🌫️',
-  Smoke: '🌫️',
-  Dust: '🌫️',
-  Sand: '🌫️',
-  Ash: '🌫️',
-  Squall: '💨',
-  Tornado: '🌪️',
+  Clear: Sun,
+  Clouds: Cloud,
+  Rain: CloudRain,
+  Drizzle: CloudDrizzle,
+  Thunderstorm: CloudLightning,
+  Snow: CloudSnow,
+  Mist: CloudFog,
+  Fog: CloudFog,
+  Haze: CloudFog,
+  Smoke: CloudFog,
+  Dust: CloudFog,
+  Sand: CloudFog,
+  Ash: CloudFog,
+  Squall: Wind,
+  Tornado: Tornado,
 }
 
 function getIcon(condition) {
-  return CONDITION_ICONS[condition] || '🌡️'
+  return CONDITION_ICONS[condition] || Thermometer
 }
 
 function convertTemp(f, unit) {
@@ -131,7 +133,7 @@ export default function WeatherWidget({ instanceId }) {
   if (loading) {
     return (
       <div className="weather-widget weather-loading">
-        <span className="weather-loading-icon">🌡️</span>
+        <Thermometer size={16} strokeWidth={1.75} aria-hidden />
         <span className="weather-loading-text">Getting weather…</span>
       </div>
     )
@@ -140,7 +142,7 @@ export default function WeatherWidget({ instanceId }) {
   if (error === 'denied') {
     return (
       <div className="weather-widget weather-empty">
-        <span className="weather-empty-icon">📍</span>
+        <MapPin size={16} strokeWidth={1.75} aria-hidden />
         <span className="weather-empty-text">Location denied</span>
       </div>
     )
@@ -149,13 +151,13 @@ export default function WeatherWidget({ instanceId }) {
   if (error === 'error' && !data) {
     return (
       <div className="weather-widget weather-empty">
-        <span className="weather-empty-icon">⚠️</span>
+        <TriangleAlert size={16} strokeWidth={1.75} aria-hidden />
         <span className="weather-empty-text">Couldn't load weather</span>
       </div>
     )
   }
 
-  const icon = getIcon(data.condition)
+  const Icon = getIcon(data.condition)
   const cityShort = abbreviateCity(data.city)
   const tooltipText = `${data.condition} · Feels like ${formatTemp(data.feelsLike, tempUnit)} · ${formatTemp(data.high, tempUnit)}/${formatTemp(data.low, tempUnit)}`
 
@@ -180,7 +182,7 @@ export default function WeatherWidget({ instanceId }) {
 
   return (
     <div className="weather-widget" title={tooltipText}>
-      <span className="weather-icon-compact">{icon}</span>
+      <Icon className="weather-icon-compact" size={24} strokeWidth={1.5} aria-hidden />
       <div className="weather-temp-group">
         <span className="weather-temp-compact">{formatTemp(data.temp, tempUnit)}</span>
         {data.high != null && data.low != null && (

@@ -76,13 +76,11 @@ export default function SystemGaugeWidget() {
           strokeLinecap="round"
           transform="rotate(-90 32 32)"
         />
-        <text x="32" y="30" className="sysgauge-ring-value" textAnchor="middle">
+        <text x="32" y="38" className="sysgauge-ring-value" textAnchor="middle">
           {ringMetric}
         </text>
-        <text x="32" y="41" className="sysgauge-ring-label" textAnchor="middle">
-          {ringLabel}
-        </text>
       </svg>
+      <span className="sysgauge-sub">{ringLabel}</span>
       {HAS_MEMORY && heapPct != null && (
         <span className="sysgauge-sub">heap {heapPct}%</span>
       )}

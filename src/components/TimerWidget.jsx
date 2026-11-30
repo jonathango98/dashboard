@@ -1,5 +1,8 @@
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useRef } from 'react'
+import { Play, Pause, RotateCcw } from 'lucide-react'
 import storage from '../storage'
+import Segmented from './Segmented'
+import './TimerWidget.css'
 
 // ── Notifications ────────────────────────────────────────────────────────────
 
@@ -257,25 +260,19 @@ export default function TimerWidget({ instanceId }) {
   const progress = total > 0 ? (total - remaining) / total : 0
   const isRunning = isPomodoro ? pomo.running : cd.running
   const phaseLabel = isPomodoro
-    ? (pomo.phase === 'focus' ? 'Focus' : pomo.phase === 'short' ? 'Short' : 'Long')
+    ? (pomo.phase === 'focus' ? 'Focus' : pomo.phase === 'short' ? 'Short break' : 'Long break')
     : (cd.label || 'Countdown')
 
   return (
     <div className="timer-widget">
       {/* Mode tabs */}
       <div className="timer-tabs">
-        <button
-          className={`timer-tab${tab === 'pomodoro' ? ' active' : ''}`}
-          onClick={() => setTab('pomodoro')}
-        >
-          Pomodoro
-        </button>
-        <button
-          className={`timer-tab${tab === 'countdown' ? ' active' : ''}`}
-          onClick={() => setTab('countdown')}
-        >
-          Timer
-        </button>
+        <Segmented
+          label="Timer mode"
+          value={tab}
+          onChange={setTab}
+          options={[{ value: 'pomodoro', label: 'Pomodoro' }, { value: 'countdown', label: 'Timer' }]}
+        />
       </div>
 
       {/* Horizontal body: ring left, controls right */}
@@ -319,9 +316,7 @@ export default function TimerWidget({ instanceId }) {
             <div className="timer-dur-row">
               {(['focus', 'short', 'long']).map((phase) => (
                 <div key={phase} className="timer-dur-item">
-                  <span className="timer-dur-label">
-                    {phase === 'focus' ? 'F' : phase === 'short' ? 'S' : 'L'}
-                  </span>
+                  <span>{phase === 'focus' ? 'Focus' : phase === 'short' ? 'Short' : 'Long'}</span>
                   {editingPomoPhase === phase ? (
                     <input
                       className="timer-dur-input"
@@ -361,13 +356,17 @@ export default function TimerWidget({ instanceId }) {
           )}
           <div className="timer-controls">
             {isRunning ? (
-              <button className="timer-btn" onClick={isPomodoro ? pomoPause : cdPause}>Pause</button>
+              <button className="btn-accent timer-btn" onClick={isPomodoro ? pomoPause : cdPause}>
+                <Pause size={14} strokeWidth={1.75} aria-hidden />Pause
+              </button>
             ) : (
-              <button className="timer-btn timer-btn-primary" onClick={isPomodoro ? pomoStart : cdStart}>
-                {!isPomodoro && cd.done ? 'Restart' : '▶ Start'}
+              <button className="btn-accent timer-btn" onClick={isPomodoro ? pomoStart : cdStart}>
+                <Play size={14} strokeWidth={1.75} aria-hidden />{!isPomodoro && cd.done ? 'Restart' : 'Start'}
               </button>
             )}
-            <button className="timer-btn" onClick={isPomodoro ? pomoReset : cdReset} title="Reset" aria-label="Reset">↺</button>
+            <button className="btn-icon" onClick={isPomodoro ? pomoReset : cdReset} title="Reset" aria-label="Reset">
+              <RotateCcw size={16} strokeWidth={1.75} aria-hidden />
+            </button>
           </div>
         </div>
       </div>

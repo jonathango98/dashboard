@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { GridLayout, noCompactor } from 'react-grid-layout'
 import { getWidgetComponent, WIDGET_LABELS } from '../widgetRegistry'
+import { X } from 'lucide-react'
 import 'react-grid-layout/css/styles.css'
 import 'react-resizable/css/styles.css'
 
@@ -72,10 +73,9 @@ function GridBackground({ rowHeight, width }) {
               key={`${row}-${col}`}
               d={corners(x, y, cellW, cellH)}
               fill="none"
-              stroke="var(--border)"
-              strokeWidth={1.5}
+              stroke="var(--border-strong)"
+              strokeWidth={1}
               strokeLinecap="round"
-              opacity={0.7}
             />
           )
         })
@@ -84,19 +84,19 @@ function GridBackground({ rowHeight, width }) {
   )
 }
 
-function WidgetWrapper({ instance }) {
+function WidgetWrapper({ instance, index }) {
   const Component = getWidgetComponent(instance.type)
   const label = WIDGET_LABELS[instance.type] || instance.type
   if (!Component) {
     return (
-      <div className="widget-card placeholder-widget">
+      <div className="widget-card placeholder-widget" style={{ '--i': index }}>
         <span className="placeholder-label">{label}</span>
         <span className="placeholder-size">{instance.w}×{instance.h}</span>
       </div>
     )
   }
   return (
-    <div className="widget-card">
+    <div className="widget-card" style={{ '--i': index }}>
       <Component instanceId={instance.instanceId} />
     </div>
   )
@@ -104,6 +104,8 @@ function WidgetWrapper({ instance }) {
 
 export default function WidgetCanvas({ layout, isEditMode, onLayoutChange, onRemove }) {
   const [containerRef, size] = useContentSize()
+  // Stagger only the widgets present on first paint; later additions enter at once.
+  const [initialIds] = useState(() => layout.map((item) => item.instanceId))
 
   const rowHeight = size ? computeRowHeight(size.height) : null
 
@@ -161,10 +163,10 @@ export default function WidgetCanvas({ layout, isEditMode, onLayoutChange, onRem
                     onClick={() => onRemove(instance.instanceId)}
                     aria-label="Remove widget"
                   >
-                    ✕
+                    <X size={12} strokeWidth={2} />
                   </button>
                 )}
-                <WidgetWrapper instance={instance} />
+                <WidgetWrapper instance={instance} index={Math.max(0, initialIds.indexOf(instance.instanceId))} />
               </div>
             ))}
           </GridLayout>
@@ -174,7 +176,7 @@ export default function WidgetCanvas({ layout, isEditMode, onLayoutChange, onRem
       {layout.length === 0 && !isEditMode && (
         <div className="empty-canvas-prompt">
           <p>Your dashboard is empty.</p>
-          <p>Click <strong>Edit Layout</strong> to add widgets.</p>
+          <p>Choose <strong>Edit layout</strong> to add widgets.</p>
         </div>
       )}
     </div>

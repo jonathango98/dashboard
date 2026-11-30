@@ -13,7 +13,7 @@ createRoot(document.getElementById('root')).render(
       const el = document.getElementById('loading-screen')
       if (el) {
         el.style.opacity = '0'
-        setTimeout(() => el.remove(), 300)
+        setTimeout(() => el.remove(), 200)
       }
     }} />
   </StrictMode>,

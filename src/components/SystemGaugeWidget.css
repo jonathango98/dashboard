@@ -21,27 +21,19 @@
 
 .sysgauge-ring-fill {
   stroke: var(--accent);
-  transition: stroke-dashoffset 0.4s ease;
+  transition: stroke-dashoffset var(--dur-slow) var(--ease-out);
 }
 
 .sysgauge-ring-value {
-  font-family: 'DM Mono', monospace;
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 16px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
   fill: var(--text-primary);
 }
 
-.sysgauge-ring-label {
-  font-family: 'DM Mono', monospace;
-  font-size: 7px;
-  letter-spacing: 0.04em;
-  fill: var(--text-secondary);
-  text-transform: uppercase;
-}
-
 .sysgauge-sub {
-  font-family: 'DM Mono', monospace;
-  font-size: 10px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
   color: var(--text-secondary);
   line-height: 1;
 }

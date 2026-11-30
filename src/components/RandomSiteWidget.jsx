@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { Shuffle } from 'lucide-react'
 import storage from '../storage'
+import './RandomSiteWidget.css'
 
 const LAST_KEY = 'random-site-last'
 
@@ -66,7 +68,7 @@ export default function RandomSiteWidget() {
   return (
     <button className="randomsite-widget" onClick={handleClick} title="Open a random interesting website">
       <span className="randomsite-title">
-        <span className="randomsite-die">⚄</span> Surprise me
+        <Shuffle size={16} strokeWidth={1.75} aria-hidden /> Surprise me
       </span>
       <span className="randomsite-sub">
         {last ? `last stop: ${last}` : 'opens somewhere interesting'}

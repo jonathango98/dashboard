@@ -1,4 +1,5 @@
 import { getTabOpenCount } from '../utils/tabOpens'
+import './OdometerWidget.css'
 
 const MIN_DIGITS = 6
 
@@ -22,7 +23,7 @@ export default function OdometerWidget() {
           </span>
         ))}
       </div>
-      <p className="odometer-label">new tabs opened</p>
+      <p className="odometer-label">New tabs opened</p>
     </div>
   )
 }

@@ -1,7 +1,10 @@
 import { useState, useEffect, useCallback, useRef, useId } from 'react'
 import { createPortal } from 'react-dom'
+import { RefreshCw, ArrowLeftRight } from 'lucide-react'
+import Segmented from './Segmented'
 import { api } from '../api'
 import storage from '../storage'
+import './ExchangeRateWidget.css'
 
 const CACHE_TTL = 60 * 60 * 1000 // 1 hour
 
@@ -56,7 +59,7 @@ function EditPopover({ anchor, config, onSave, onCancel }) {
           {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
         </select>
         {from === to && (
-          <p style={{ fontSize: 11, color: '#EF4444', margin: '6px 0 0' }}>Choose different currencies</p>
+          <p style={{ fontSize: 12, color: 'var(--danger)', margin: '6px 0 0' }}>Choose different currencies</p>
         )}
         <div className="drive-popover-actions" style={{ marginTop: 12 }}>
           <button type="submit" className="drive-popover-save" disabled={from === to}>Save</button>
@@ -128,18 +131,12 @@ export default function ExchangeRateWidget({ instanceId }) {
   return (
     <div className="exchange-container">
       <div className="exchange-tabs">
-        <button
-          className={`exchange-tab${tab === 'rate' ? ' active' : ''}`}
-          onClick={() => selectTab('rate')}
-        >
-          Rate
-        </button>
-        <button
-          className={`exchange-tab${tab === 'calc' ? ' active' : ''}`}
-          onClick={() => selectTab('calc')}
-        >
-          Calculator
-        </button>
+        <Segmented
+          label="Exchange mode"
+          value={tab}
+          onChange={selectTab}
+          options={[{ value: 'rate', label: 'Rate' }, { value: 'calc', label: 'Calculator' }]}
+        />
       </div>
 
       {tab === 'rate' ? (
@@ -171,7 +168,7 @@ export default function ExchangeRateWidget({ instanceId }) {
             aria-label="Refresh rate"
             disabled={loading}
           >
-            ↻
+            <RefreshCw size={14} strokeWidth={1.75} aria-hidden />
           </button>
           {showEdit && anchorRef.current && (
             <EditPopover
@@ -212,7 +209,7 @@ export default function ExchangeRateWidget({ instanceId }) {
             aria-label="Swap currencies"
             disabled={loading}
           >
-            ⇄
+            <ArrowLeftRight size={14} strokeWidth={1.75} aria-hidden />
           </button>
           <div className="exchange-calc-row">
             <div className="exchange-calc-output" title={converted !== null ? String(converted) : ''}>

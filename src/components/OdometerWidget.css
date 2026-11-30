@@ -1,0 +1,41 @@
+/* ── Tab Odometer widget ── */
+.odometer-widget {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+
+.odometer-digits {
+  display: flex;
+  gap: 3px;
+}
+
+.odometer-digit {
+  font-size: 20px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--text-primary);
+  background: var(--bg-sunken);
+  border-radius: 6px;
+  width: 21px;
+  padding: 6px 0;
+  text-align: center;
+}
+
+.odometer-digit--dim {
+  color: var(--text-secondary);
+  opacity: 0.5;
+}
+
+.odometer-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin: 0;
+}
