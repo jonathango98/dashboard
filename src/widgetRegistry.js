@@ -26,6 +26,7 @@ export const WIDGET_SIZES = {
   sysgauge:   { w: 1, h: 1 },
   sunarc:     { w: 3, h: 1 },
   safari:     { w: 3, h: 3 },
+  speedtest:  { w: 2, h: 1 },
 }
 
 export const WIDGET_LABELS = {
@@ -49,6 +50,7 @@ export const WIDGET_LABELS = {
   sysgauge:   'System Gauge',
   sunarc:     'Sun Arc',
   safari:     'Safari Zone',
+  speedtest:  'Speed Test',
 }
 
 // Registry maps widget type → React component
@@ -72,6 +74,7 @@ import DiceRollerWidget     from './components/DiceRollerWidget'
 import SystemGaugeWidget    from './components/SystemGaugeWidget'
 import SunArcWidget         from './components/SunArcWidget'
 import SafariWidget         from './components/SafariWidget'
+import SpeedTestWidget      from './components/SpeedTestWidget'
 
 const registry = {
   greeting: GreetingWidget,
@@ -94,6 +97,7 @@ const registry = {
   sysgauge:   SystemGaugeWidget,
   sunarc:     SunArcWidget,
   safari:     SafariWidget,
+  speedtest:  SpeedTestWidget,
 }
 
 export function registerWidget(type, component) {

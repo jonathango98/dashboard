@@ -1,0 +1,92 @@
+/* ── Speed Test widget (2×1) ── */
+.speedtest-widget {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  width: 100%;
+  height: 100%;
+  padding: 8px 6px 10px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  user-select: none;
+  font-family: inherit;
+  overflow: hidden;
+}
+
+.speedtest-pair {
+  display: flex;
+  gap: 20px;
+}
+
+.speedtest-row {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  line-height: 1.15;
+  opacity: 0.9;
+}
+
+/* Dim both rows while testing, then bring the phase in flight back up */
+.speedtest-widget.is-running .speedtest-row { opacity: 0.35; }
+.speedtest-widget.is-running .speedtest-row.is-active {
+  opacity: 1;
+}
+
+.speedtest-arrow {
+  color: var(--text-secondary);
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.speedtest-value {
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.speedtest-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  margin-top: 4px;
+}
+
+.speedtest-unit {
+  font-size: 11px;
+  color: var(--text-secondary);
+  line-height: 1;
+}
+
+.speedtest-footer {
+  font-size: 11px;
+  color: var(--text-secondary);
+  line-height: 1;
+  white-space: nowrap;
+}
+.speedtest-footer.is-error { color: var(--danger); }
+
+.speedtest-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--border);
+}
+
+.speedtest-progress-fill {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.2s linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .speedtest-progress-fill { transition: none; }
+}
