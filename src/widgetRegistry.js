@@ -25,7 +25,7 @@ export const WIDGET_SIZES = {
   dice:       { w: 1, h: 2 },
   sysgauge:   { w: 1, h: 1 },
   sunarc:     { w: 3, h: 1 },
-  safari:     { w: 3, h: 2 },
+  safari:     { w: 3, h: 3 },
 }
 
 export const WIDGET_LABELS = {

@@ -41,6 +41,7 @@
   z-index: 1;
   position: absolute;
   left: 14px;
+  right: 14px;
   bottom: 12px;
   display: flex;
   flex-direction: column;
@@ -54,13 +55,14 @@
   color: rgba(255, 255, 255, 0.95);
 }
 
-/* Palette names run longer than a block name ("morning") — cap the width so
-   a three-word name can't push past the widget or cover the buttons. */
+/* Palette names run long ("Clerestory Crimson Drift"): wrap to at most two
+   balanced lines inside the tile instead of running past its edge. */
 .gradient-name {
-  max-width: 150px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  text-wrap: balance;
   pointer-events: auto;
 }
 
@@ -71,7 +73,7 @@
 }
 
 .gradient-prompt {
-  max-width: 140px;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

@@ -25,7 +25,7 @@ function freshBalls() {
 }
 
 // Walks a fallback chain: animated showdown gif → static png → non-shiny png
-function Sprite({ id, shiny, animated, size }) {
+function Sprite({ id, shiny, animated, size, fluid = false }) {
   const urls = animated
     ? [gifUrl(id, shiny), pngUrl(id, shiny), pngUrl(id, false)]
     : shiny
@@ -43,6 +43,8 @@ function Sprite({ id, shiny, animated, size }) {
       style={{
         width: size, height: size, objectFit: 'contain',
         imageRendering: 'pixelated', display: 'block',
+        // fluid: shrink to the free height on short tiles instead of overlapping text
+        ...(fluid && { flexShrink: 1, minHeight: 0 }),
       }}
     />
   )
@@ -186,7 +188,7 @@ export default function SafariWidget() {
               {wild.shiny && <> <Shiny style={{ verticalAlign: '-2px' }} /></>}
             </div>
             <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2 }}>
-              <Sprite key={`${wild.id}-${wild.shiny}`} id={wild.id} shiny={wild.shiny} animated size={72} />
+              <Sprite key={`${wild.id}-${wild.shiny}`} id={wild.id} shiny={wild.shiny} animated size={72} fluid />
               <div style={{ fontSize: 12, fontVariantNumeric: 'tabular-nums', color: 'var(--text-secondary)' }}>
                 #{String(wild.id).padStart(4, '0')}
               </div>
@@ -198,7 +200,7 @@ export default function SafariWidget() {
         {view === 'safari' && phase === 'caught' && (
           <>
             <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 3 }}>
-              <Sprite key={`${wild.id}-${wild.shiny}`} id={wild.id} shiny={wild.shiny} animated size={60} />
+              <Sprite key={`${wild.id}-${wild.shiny}`} id={wild.id} shiny={wild.shiny} animated size={60} fluid />
               <div style={{ fontSize: 13, fontWeight: 600 }}>
                 Gotcha! <span style={{ color: wild.shiny ? GOLD : 'inherit' }}>{wildName}</span> was caught!
               </div>

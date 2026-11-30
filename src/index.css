@@ -196,13 +196,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .btn-icon:hover { color: var(--text-primary); background: var(--bg-hover); }
 
 /* ── Segmented control (components/Segmented.jsx) ──
-   Equal-width columns let the indicator slide with pure CSS. */
+   Options size to their labels; JS sets --x/--w from the active option so the
+   indicator slides between unequal widths. */
 .seg {
-  --n: 2;
-  --i: 0;
   position: relative;
-  display: inline-grid;
-  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  display: inline-flex;
   max-width: 100%;
   padding: 2px;
   border-radius: var(--radius-control);
@@ -214,18 +212,20 @@ button, input, select, textarea { font: inherit; color: inherit; }
   position: absolute;
   top: 2px;
   bottom: 2px;
-  left: 2px;
-  width: calc((100% - 4px) / var(--n));
+  left: 0;
+  width: var(--w, 0);
   border-radius: calc(var(--radius-control) - 2px);
   background: var(--bg-raised);
   box-shadow: var(--shadow-raised);
-  transform: translateX(calc(100% * var(--i)));
-  transition: transform var(--dur) var(--ease-out);
+  transform: translateX(var(--x, 0));
+  transition: transform var(--dur) var(--ease-out), width var(--dur) var(--ease-out);
   z-index: -1;
 }
 .seg-btn {
+  flex: 0 1 auto;
+  min-width: 0;
   height: 24px;
-  padding: 0 10px;
+  padding: 0 8px;
   border: 0;
   background: transparent;
   color: var(--text-secondary);
@@ -235,13 +235,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
   border-radius: calc(var(--radius-control) - 2px);
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
+  text-overflow: ellipsis; /* last resort only; tiles should fit labels */
   transition: color var(--dur-fast) ease;
 }
 .seg-btn:hover,
 .seg-btn[aria-pressed="true"] { color: var(--text-primary); }
-.seg--block { display: grid; width: 100%; }
-.seg--block .seg-btn { height: 28px; padding: 0 4px; font-size: 13px; }
+.seg--block { display: flex; width: 100%; }
+.seg--block .seg-btn { flex: 1 1 auto; height: 28px; padding: 0 6px; font-size: 13px; }
 
 /* ── Widget canvas ── */
 .widget-canvas {

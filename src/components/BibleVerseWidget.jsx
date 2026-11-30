@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { Settings2, BookOpen, CircleAlert } from 'lucide-react'
 import storage from '../storage'
 import './BibleVerseWidget.css'
@@ -42,6 +42,29 @@ export default function BibleVerseWidget() {
   const [error, setError] = useState(false)
   const [gearOpen, setGearOpen] = useState(false)
   const gearRef = useRef(null)
+  const areaRef = useRef(null)
+  const textRef = useRef(null)
+
+  // Step the verse down from 16px to 12px until it fits the tile, so long
+  // verses never run under the reference line.
+  useLayoutEffect(() => {
+    const area = areaRef.current
+    const text = textRef.current
+    if (!area || !text) return
+    const fit = () => {
+      let size = 16
+      text.style.fontSize = `${size}px`
+      while (size > 12 && text.scrollHeight > area.clientHeight) {
+        size -= 1
+        text.style.fontSize = `${size}px`
+      }
+    }
+    fit()
+    document.fonts?.ready.then(fit)
+    const ro = new ResizeObserver(fit)
+    ro.observe(area)
+    return () => ro.disconnect()
+  }, [verse])
 
   useEffect(() => {
     function handleClick(e) {
@@ -127,8 +150,8 @@ export default function BibleVerseWidget() {
   return (
     <div className="bible-widget">
       {gearMenu}
-      <div className="bible-text-area">
-        <p className="bible-text">“{verse.text}”</p>
+      <div className="bible-text-area" ref={areaRef}>
+        <p className="bible-text" ref={textRef}>“{verse.text}”</p>
       </div>
       <div className="bible-ref-row">
         <span className="bible-reference">— {verse.reference}</span>

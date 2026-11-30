@@ -171,5 +171,29 @@
   }
 }
 
-/* 1-column tile: compact the die-type switch so all three options fit */
-.dice-type-row .seg-btn { height: 24px; padding: 0 1px; font-size: 12px; }
+/* Die-type chip: native select with a drawn chevron */
+.dice-type {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  color: var(--text-secondary);
+  transition: color var(--dur-fast) ease;
+}
+.dice-type:hover { color: var(--text-primary); }
+.dice-type select {
+  appearance: none;
+  height: 24px;
+  padding: 0 22px 0 8px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--bg-sunken);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.dice-type svg {
+  position: absolute;
+  right: 7px;
+  pointer-events: none;
+}

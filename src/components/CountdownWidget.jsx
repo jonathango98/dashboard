@@ -116,7 +116,7 @@ export default function CountdownWidget({ instanceId }) {
       onClick={() => !showEdit && setShowEdit(true)}
       title="Click to edit"
     >
-      <span className="countdown-label">
+      <span className="countdown-label" title={config.label}>
         <span className="countdown-direction">{parts?.past ? 'since' : 'until'}</span>
         {' '}{config.label}
       </span>

@@ -27,6 +27,7 @@
 
 .bible-text-area {
   flex: 1;
+  min-height: 0; /* lets the area scroll instead of pushing over the reference */
   overflow-y: auto;
   scrollbar-width: none;
   -ms-overflow-style: none;

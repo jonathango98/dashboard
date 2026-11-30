@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import Segmented from './Segmented'
+import { ChevronDown } from 'lucide-react'
 import storage from '../storage'
 import './DiceRollerWidget.css'
 
@@ -83,13 +83,19 @@ export default function DiceRollerWidget() {
   return (
     <div className="dice-widget" onClick={handleRoll} title={isCoin ? 'Click to flip' : 'Click to roll'}>
       <div className="dice-type-row" onClick={(e) => e.stopPropagation()}>
-        <Segmented
-          block
-          label="Die type"
-          value={die}
-          onChange={handleTypeSelect}
-          options={DIE_TYPES.map((t) => ({ value: t, label: t === 'coin' ? 'Coin' : `d${t}` }))}
-        />
+        {/* Native select: fits a 1-column tile at any width */}
+        <label className="dice-type">
+          <span className="sr-only">Die type</span>
+          <select
+            value={String(die)}
+            onChange={(e) => handleTypeSelect(e.target.value === 'coin' ? 'coin' : Number(e.target.value))}
+          >
+            {DIE_TYPES.map((t) => (
+              <option key={t} value={String(t)}>{t === 'coin' ? 'Coin' : `d${t}`}</option>
+            ))}
+          </select>
+          <ChevronDown size={12} strokeWidth={2} aria-hidden />
+        </label>
       </div>
 
       <div className="dice-face-area">

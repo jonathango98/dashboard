@@ -103,8 +103,8 @@ function ProgressRing({ progress, children, size = 110 }) {
   const offset = circumference * (1 - Math.max(0, Math.min(1, progress)))
 
   return (
-    <div className="timer-ring-container" style={{ width: size, height: size }}>
-      <svg width={size} height={size} className="timer-ring-svg">
+    <div className="timer-ring-container">
+      <svg viewBox={`0 0 ${size} ${size}`} className="timer-ring-svg">
         <circle
           cx={size / 2} cy={size / 2} r={radius}
           fill="none"
