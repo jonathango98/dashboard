@@ -18,6 +18,7 @@ export default function OdometerWidget() {
 
   return (
     <div className="odometer-widget" title="+1 per new tab, spent in Blackjack and Warp">
+      <p className="odometer-label"><PiggyBank size={14} strokeWidth={1.75} aria-label="coins" /></p>
       <div className="odometer-digits">
         {digits.map((d, i) => (
           <span
@@ -28,7 +29,6 @@ export default function OdometerWidget() {
           </span>
         ))}
       </div>
-      <p className="odometer-label"><PiggyBank size={14} strokeWidth={1.75} aria-label="coins" /></p>
     </div>
   )
 }
