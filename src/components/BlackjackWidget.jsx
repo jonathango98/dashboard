@@ -1,6 +1,9 @@
 import { useState } from 'react'
+import { PiggyBank } from 'lucide-react'
 import { getCoins, addCoins } from '../utils/tabOpens'
 import './BlackjackWidget.css'
+
+const Coin = () => <PiggyBank size={12} strokeWidth={1.75} aria-label="coins" style={{ verticalAlign: '-2px' }} />
 
 const BET = 10
 const SUITS = ['♠', '♥', '♦', '♣']
@@ -156,7 +159,7 @@ export default function BlackjackWidget() {
 
   return (
     <div className="bj">
-      <div className="bj-tally">🪙 {coins} · {stats.w}W {stats.l}L {stats.p}P</div>
+      <div className="bj-tally"><Coin /> {coins} · {stats.w}W {stats.l}L {stats.p}P</div>
 
       {phase !== 'idle' && (
         <div>
@@ -189,7 +192,7 @@ export default function BlackjackWidget() {
           </>
         ) : (
           <button className="bj-btn bj-btn--accent" onClick={deal} disabled={coins < BET}>
-            {coins < BET ? `Need ${BET} 🪙` : `Deal ${BET} 🪙`}
+            {coins < BET ? 'Need' : 'Deal'} {BET} <Coin />
           </button>
         )}
       </div>

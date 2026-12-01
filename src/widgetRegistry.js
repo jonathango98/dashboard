@@ -14,7 +14,7 @@ export const WIDGET_SIZES = {
   bible:     { w: 3, h: 2 },
   sticky:    { w: 3, h: 3 },
   link:      { w: 1, h: 1 },
-  snorlax:   { w: 2, h: 3 },
+  snorlax:   { w: 2, h: 2 },
   blackjack:  { w: 2, h: 2 },
   exchange:   { w: 2, h: 2 },
   countdown:  { w: 2, h: 1 },
@@ -25,7 +25,7 @@ export const WIDGET_SIZES = {
   dice:       { w: 1, h: 2 },
   sysgauge:   { w: 1, h: 1 },
   sunarc:     { w: 3, h: 1 },
-  safari:     { w: 3, h: 3 },
+  safari:     { w: 3, h: 2 },
   speedtest:  { w: 2, h: 1 },
   warp:       { w: 2, h: 2 },
 }
