@@ -6,15 +6,9 @@ import { api } from '../api'
 import storage from '../storage'
 import './ExchangeRateWidget.css'
 import { popoverStyle } from '../utils/popover'
+import { CURRENCIES } from '../utils/currencies'
 
 const CACHE_TTL = 60 * 60 * 1000 // 1 hour
-
-// Currencies supported by Frankfurter (ECB)
-const CURRENCIES = [
-  'AUD','BGN','BRL','CAD','CHF','CNY','CZK','DKK','EUR','GBP',
-  'HKD','HUF','IDR','ILS','INR','ISK','JPY','KRW','MXN','MYR',
-  'NOK','NZD','PHP','PLN','RON','SEK','SGD','THB','TRY','USD','ZAR',
-]
 
 function formatRate(rate) {
   if (rate >= 1_000_000) return (rate / 1_000_000).toFixed(3) + 'M'

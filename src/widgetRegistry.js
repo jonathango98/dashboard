@@ -28,6 +28,7 @@ export const WIDGET_SIZES = {
   safari:     { w: 3, h: 2 },
   speedtest:  { w: 2, h: 1 },
   warp:       { w: 2, h: 2 },
+  trade:      { w: 2, h: 2 },
 }
 
 export const WIDGET_LABELS = {
@@ -53,6 +54,7 @@ export const WIDGET_LABELS = {
   safari:     'Safari Zone',
   speedtest:  'Speed Test',
   warp:       'Star Rail Warp',
+  trade:      'Trade',
 }
 
 // Registry maps widget type → React component
@@ -78,6 +80,7 @@ import SunArcWidget         from './components/SunArcWidget'
 import SafariWidget         from './components/SafariWidget'
 import SpeedTestWidget      from './components/SpeedTestWidget'
 import WarpWidget           from './components/WarpWidget'
+import TradeWidget          from './components/TradeWidget'
 
 const registry = {
   greeting: GreetingWidget,
@@ -102,6 +105,7 @@ const registry = {
   safari:     SafariWidget,
   speedtest:  SpeedTestWidget,
   warp:       WarpWidget,
+  trade:      TradeWidget,
 }
 
 export function registerWidget(type, component) {
