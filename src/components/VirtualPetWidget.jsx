@@ -2,14 +2,12 @@ import { useRef, useEffect, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import storage from '../storage'
 
-// each sheet: 8 cols x 2 rows (row 0 walk, row 1 jump)
+// public/pet/<class>/{walk,jump}-{1..8}.png: same-size frames, pre-aligned to one ground anchor
 const CHARS    = ['barbarian', 'mage', 'ninja', 'paladin', 'samurai']
 const FRAMES   = 8
 const FRAME_MS = 180
 
 function randLoops() { return 3 + Math.floor(Math.random() * 4) }
-
-const ASPECT = 180 / 140
 
 export default function VirtualPetWidget({ instanceId }) {
   const [char, setChar] = useState(() => storage.get(`pet-char-${instanceId}`) ?? 1)
@@ -23,20 +21,16 @@ export default function VirtualPetWidget({ instanceId }) {
     setChar(n)
   }
 
-  // Keep canvas pixel dimensions in sync with container, preserving aspect ratio
+  // Canvas fills the tile at device-pixel resolution so sprites stay sharp on retina
   useEffect(() => {
     const canvas = canvasRef.current
     const wrap   = wrapRef.current
     if (!canvas || !wrap) return
     const ro = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect
-      if (width / height > ASPECT) {
-        canvas.width  = Math.round(height * ASPECT)
-        canvas.height = Math.round(height)
-      } else {
-        canvas.width  = Math.round(width)
-        canvas.height = Math.round(width / ASPECT)
-      }
+      const dpr = window.devicePixelRatio || 1
+      canvas.width  = Math.round(width * dpr)
+      canvas.height = Math.round(height * dpr)
     })
     ro.observe(wrap)
     return () => ro.disconnect()
@@ -47,8 +41,16 @@ export default function VirtualPetWidget({ instanceId }) {
     if (!canvas) return
     const ctx = canvas.getContext('2d')
 
-    const img = new Image()
-    img.src = `/pet/${CHARS[char - 1] ?? CHARS[0]}.png`
+    const name = CHARS[char - 1] ?? CHARS[0]
+    const load = (row, i) => new Promise((resolve, reject) => {
+      const img = new Image()
+      img.onload = () => resolve(img)
+      img.onerror = reject
+      img.src = `/pet/${name}/${row}-${i + 1}.png`
+    })
+    const range = [...Array(FRAMES).keys()]
+    let walk = [], jump = []
+    let cancelled = false
 
     cancelAnimationFrame(rafRef.current)
 
@@ -79,18 +81,27 @@ export default function VirtualPetWidget({ instanceId }) {
 
       const W = canvas.width
       const H = canvas.height
-      const fw = img.width / FRAMES
-      const fh = img.height / 2
-      const h  = H * 0.85
-      const w  = h * fw / fh
+      const img = (isJumping ? jump : walk)[frame]
+      // frames include jump headroom, so fit the whole frame and stand it near the bottom
+      const s = Math.min(W / img.width, H * 0.94 / img.height)
+      const w = img.width * s
+      const h = img.height * s
       ctx.clearRect(0, 0, W, H)
-      ctx.drawImage(img, frame * fw, isJumping ? fh : 0, fw, fh, (W - w) / 2, (H - h) / 2, w, h)
+      ctx.imageSmoothingQuality = 'high'
+      ctx.drawImage(img, (W - w) / 2, H * 0.97 - h, w, h)
       rafRef.current = requestAnimationFrame(tick)
     }
 
-    img.onload = () => { rafRef.current = requestAnimationFrame(tick) }
+    Promise.all([...range.map(i => load('walk', i)), ...range.map(i => load('jump', i))])
+      .then(imgs => {
+        if (cancelled) return
+        walk = imgs.slice(0, FRAMES)
+        jump = imgs.slice(FRAMES)
+        rafRef.current = requestAnimationFrame(tick)
+      })
+      .catch(() => {})  // missing frame: leave the tile empty rather than crash
 
-    return () => cancelAnimationFrame(rafRef.current)
+    return () => { cancelled = true; cancelAnimationFrame(rafRef.current) }
   }, [char])
 
   return (
@@ -102,9 +113,7 @@ export default function VirtualPetWidget({ instanceId }) {
     >
       <canvas
         ref={canvasRef}
-        width={180}
-        height={140}
-        style={{ display: 'block' }}
+        style={{ display: 'block', width: '100%', height: '100%' }}
       />
       {hover && (
         <label style={{ position: 'absolute', bottom: 8, right: 8, display: 'inline-flex', alignItems: 'center', color: 'var(--text-secondary)' }}>
