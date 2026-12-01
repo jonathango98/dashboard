@@ -40,7 +40,7 @@ export const WIDGET_LABELS = {
   bible:    'Bible Verse',
   sticky:   'Sticky Note',
   link:     'Link Button',
-  snorlax:  'Virtual Pet',
+  snorlax:  'Mini Player',
   blackjack:  'Blackjack',
   exchange:   'Exchange Rate',
   countdown:  'Countdown',
