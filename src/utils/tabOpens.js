@@ -16,3 +16,16 @@ export function recordTabOpen() {
 export function getTabOpenCount() {
   return storage.get(COUNT_KEY) || 0
 }
+
+// Coins: every tab open earns 1; games add/subtract from a separate ledger so
+// the odometer keeps showing lifetime opens.
+const NET_KEY = 'coins-net'
+
+export function getCoins() {
+  return getTabOpenCount() + (storage.get(NET_KEY) || 0)
+}
+
+export function addCoins(delta) {
+  storage.set(NET_KEY, (storage.get(NET_KEY) || 0) + delta)
+  return getCoins()
+}

@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import { getCoins, addCoins } from '../utils/tabOpens'
 import './BlackjackWidget.css'
 
+const BET = 10
 const SUITS = ['♠', '♥', '♦', '♣']
 const VALUES = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K']
 
@@ -56,8 +58,19 @@ export default function BlackjackWidget() {
   const [phase, setPhase] = useState('idle') // idle | playing | done
   const [result, setResult] = useState(null)
   const [stats, setStats] = useState({ w: 0, l: 0, p: 0 })
+  const [coins, setCoins] = useState(getCoins)
+  const [stake, setStake] = useState(0)
+
+  // Stake is taken up front, so closing the tab mid-hand forfeits it
+  const pay = (r, s) => {
+    const payout = { win: 2 * s, blackjack: 2 * s, push: s }[r] || 0
+    if (payout) setCoins(addCoins(payout))
+  }
 
   const deal = () => {
+    if (coins < BET) return
+    setCoins(addCoins(-BET))
+    setStake(BET)
     const d = newDeck()
     const p = [d.pop(), d.pop()]
     const dl = [d.pop(), d.pop()]
@@ -71,6 +84,7 @@ export default function BlackjackWidget() {
       const r = total(dl) === 21 ? 'push' : 'blackjack'
       setResult(r)
       setPhase('done')
+      pay(r, BET)
       setStats(s => ({ ...s, w: r === 'blackjack' ? s.w + 1 : s.w, p: r === 'push' ? s.p + 1 : s.p }))
     } else {
       setPhase('playing')
@@ -89,18 +103,36 @@ export default function BlackjackWidget() {
     }
   }
 
-  const stand = () => {
+  // Double the stake, take exactly one card, then stand
+  const double = () => {
+    const d = [...deck]
+    const p = [...player, d.pop()]
+    const s = stake * 2
+    setCoins(addCoins(-stake))
+    setStake(s)
+    setPlayer(p)
+    setDeck(d)
+    if (total(p) > 21) {
+      setResult('bust')
+      setPhase('done')
+      setStats(st => ({ ...st, l: st.l + 1 }))
+    } else {
+      stand(p, d, s)
+    }
+  }
+
+  const stand = (hand = player, d = [...deck], s = stake) => {
     let dl = [...dealer]
-    let d = [...deck]
     while (total(dl) < 17) dl.push(d.pop())
     setDealer(dl)
     setDeck(d)
 
-    const pt = total(player)
+    const pt = total(hand)
     const dt = total(dl)
     const r = dt > 21 || pt > dt ? 'win' : pt === dt ? 'push' : 'lose'
     setResult(r)
     setPhase('done')
+    pay(r, s)
     setStats(s => ({
       w: r === 'win' ? s.w + 1 : s.w,
       l: r === 'lose' ? s.l + 1 : s.l,
@@ -124,7 +156,7 @@ export default function BlackjackWidget() {
 
   return (
     <div className="bj">
-      <div className="bj-tally">{stats.w}W {stats.l}L {stats.p}P</div>
+      <div className="bj-tally">🪙 {coins} · {stats.w}W {stats.l}L {stats.p}P</div>
 
       {phase !== 'idle' && (
         <div>
@@ -150,11 +182,14 @@ export default function BlackjackWidget() {
         {phase === 'playing' ? (
           <>
             <button className="bj-btn bj-btn--accent" onClick={hit}>Hit</button>
-            <button className="bj-btn" onClick={stand}>Stand</button>
+            <button className="bj-btn" onClick={() => stand()}>Stand</button>
+            {player.length === 2 && (
+              <button className="bj-btn" onClick={double} disabled={coins < stake}>Double</button>
+            )}
           </>
         ) : (
-          <button className="bj-btn bj-btn--accent" onClick={deal}>
-            {phase === 'done' ? 'New game' : 'Deal'}
+          <button className="bj-btn bj-btn--accent" onClick={deal} disabled={coins < BET}>
+            {coins < BET ? `Need ${BET} 🪙` : `Deal ${BET} 🪙`}
           </button>
         )}
       </div>
