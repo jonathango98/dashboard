@@ -17,8 +17,8 @@ export function getTabOpenCount() {
   return storage.get(COUNT_KEY) || 0
 }
 
-// Coins: every tab open earns 1; games add/subtract from a separate ledger so
-// the odometer keeps showing lifetime opens.
+// Coins: every tab open earns 1; games add/subtract from a separate ledger.
+// 'coins-change' lets other widgets (the odometer) follow the balance live.
 const NET_KEY = 'coins-net'
 
 export function getCoins() {
@@ -27,5 +27,6 @@ export function getCoins() {
 
 export function addCoins(delta) {
   storage.set(NET_KEY, (storage.get(NET_KEY) || 0) + delta)
+  window.dispatchEvent(new Event('coins-change'))
   return getCoins()
 }

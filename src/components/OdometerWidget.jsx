@@ -1,18 +1,23 @@
-import { getTabOpenCount } from '../utils/tabOpens'
+import { useState, useEffect } from 'react'
+import { PiggyBank } from 'lucide-react'
+import { getCoins } from '../utils/tabOpens'
 import './OdometerWidget.css'
 
 const MIN_DIGITS = 6
 
 export default function OdometerWidget() {
-  // Incremented once per page load in main.jsx (extension iframe only),
-  // so the value is stable for the lifetime of this tab.
-  const count = getTabOpenCount()
+  const [count, setCount] = useState(getCoins)
+  useEffect(() => {
+    const sync = () => setCount(getCoins())
+    window.addEventListener('coins-change', sync)
+    return () => window.removeEventListener('coins-change', sync)
+  }, [])
   const str = String(count)
   const digits = str.padStart(Math.max(MIN_DIGITS, str.length), '0').split('')
   const firstSignificant = digits.length - str.length
 
   return (
-    <div className="odometer-widget" title="Counts tabs opened through the extension">
+    <div className="odometer-widget" title="+1 per new tab, spent in Blackjack and Warp">
       <div className="odometer-digits">
         {digits.map((d, i) => (
           <span
@@ -23,7 +28,7 @@ export default function OdometerWidget() {
           </span>
         ))}
       </div>
-      <p className="odometer-label">New tabs opened</p>
+      <p className="odometer-label"><PiggyBank size={14} strokeWidth={1.75} aria-label="coins" /></p>
     </div>
   )
 }
