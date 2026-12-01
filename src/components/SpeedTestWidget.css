@@ -24,7 +24,6 @@
 /* Content sits over the hit area but lets clicks through, except the toggle */
 .speedtest-pair,
 .speedtest-meta { pointer-events: none; position: relative; }
-.speedtest-meta .seg { pointer-events: auto; }
 
 .speedtest-pair {
   display: flex;
@@ -66,7 +65,6 @@
   margin-top: 4px;
 }
 
-.speedtest-meta .seg-btn { height: 20px; padding: 0 6px; font-size: 11px; }
 
 .speedtest-footer {
   font-size: 11px;
@@ -94,3 +92,6 @@
 @media (prefers-reduced-motion: reduce) {
   .speedtest-progress-fill { transition: none; }
 }
+
+.speedtest-widget:hover .speedtest-gear { opacity: 1; }
+.speedtest-gear { top: 6px; right: 6px; }

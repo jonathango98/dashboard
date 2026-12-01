@@ -1,8 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { runSpeedTest } from '../utils/speedtest'
-import { ArrowDown, ArrowUp } from 'lucide-react'
+import { ArrowDown, ArrowUp, Settings2 } from 'lucide-react'
 import storage from '../storage'
-import Segmented from './Segmented'
 import './SpeedTestWidget.css'
 
 const PHASE_LABEL = { ping: 'ping', down: 'down', up: 'up' }
@@ -70,9 +69,21 @@ export default function SpeedTestWidget({ instanceId }) {
     else start()
   }
 
+  const [gearOpen, setGearOpen] = useState(false)
+  const gearRef = useRef(null)
+
+  useEffect(() => {
+    function handleClick(e) {
+      if (gearRef.current && !gearRef.current.contains(e.target)) setGearOpen(false)
+    }
+    if (gearOpen) document.addEventListener('mousedown', handleClick)
+    return () => document.removeEventListener('mousedown', handleClick)
+  }, [gearOpen])
+
   function changeUnit(next) {
     setUnit(next)
     storage.set(unitKey, next)
+    setGearOpen(false)
   }
 
   const running = !!live
@@ -94,7 +105,7 @@ export default function SpeedTestWidget({ instanceId }) {
 
   return (
     <div className={`speedtest-widget${running ? ' is-running' : ''}`}>
-      {/* Stretched hit area: the whole tile runs the test, except the unit toggle */}
+      {/* Stretched hit area: the whole tile runs the test, except the gear menu */}
       <button className="speedtest-hit" onClick={handleClick} title={label} aria-label={label} />
       <div className="speedtest-pair">
         <div className={`speedtest-row${running && live.phase === 'down' ? ' is-active' : ''}`}>
@@ -107,13 +118,33 @@ export default function SpeedTestWidget({ instanceId }) {
         </div>
       </div>
 
+      {/* shortcut: reuses the Bible widget's gear-menu styles; extract a shared GearMenu if a third widget needs one */}
+      <div className="bible-gear-wrap speedtest-gear" ref={gearRef}>
+        <button
+          className="bible-gear-btn"
+          onClick={() => setGearOpen(o => !o)}
+          title="Speed unit"
+          aria-label="Speed unit"
+          aria-expanded={gearOpen}
+        >
+          <Settings2 size={14} strokeWidth={1.75} aria-hidden />
+        </button>
+        {gearOpen && (
+          <div className="bible-gear-dropdown">
+            {['Mbps', 'MB/s'].map((u) => (
+              <button
+                key={u}
+                className={`bible-gear-option${unit === u ? ' active' : ''}`}
+                onClick={() => changeUnit(u)}
+              >
+                {u}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
       <div className="speedtest-meta">
-        <Segmented
-          label="Speed unit"
-          value={unit}
-          onChange={changeUnit}
-          options={[{ value: 'Mbps', label: 'Mbps' }, { value: 'MB/s', label: 'MB/s' }]}
-        />
         <span className={`speedtest-footer${error ? ' is-error' : ''}`}>{footer}</span>
       </div>
 
