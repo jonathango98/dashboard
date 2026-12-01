@@ -8,6 +8,9 @@ import 'react-resizable/css/styles.css'
 const COLS = 12
 const ROWS = 6
 const MARGIN = [16, 16]
+// Cell size widgets were designed at (1512×945 viewport). Larger screens scale
+// widget content up to match; smaller ones keep 1× and must fit on their own.
+const REF_CELL = [106, 128]
 
 // Free-form positioning (no compaction), and dragging onto an occupied cell
 // snaps back instead of pushing other widgets around.
@@ -108,6 +111,8 @@ export default function WidgetCanvas({ layout, isEditMode, onLayoutChange, onRem
   const [initialIds] = useState(() => layout.map((item) => item.instanceId))
 
   const rowHeight = size ? computeRowHeight(size.height) : null
+  const cellWidth = size ? (size.width - MARGIN[0] * (COLS - 1)) / COLS : null
+  const widgetScale = size ? Math.max(1, Math.min(cellWidth / REF_CELL[0], rowHeight / REF_CELL[1])) : 1
 
   const items = layout.map((item) => ({
     i: item.instanceId,
@@ -128,7 +133,7 @@ export default function WidgetCanvas({ layout, isEditMode, onLayoutChange, onRem
   }
 
   return (
-    <div className="widget-canvas" ref={containerRef} style={{ position: 'relative' }}>
+    <div className="widget-canvas" ref={containerRef} style={{ position: 'relative', '--widget-scale': widgetScale.toFixed(3) }}>
       {size && (
         <>
           {isEditMode && <GridBackground rowHeight={rowHeight} width={size.width} />}

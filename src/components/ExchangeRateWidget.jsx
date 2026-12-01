@@ -5,6 +5,7 @@ import Segmented from './Segmented'
 import { api } from '../api'
 import storage from '../storage'
 import './ExchangeRateWidget.css'
+import { popoverStyle } from '../utils/popover'
 
 const CACHE_TTL = 60 * 60 * 1000 // 1 hour
 
@@ -33,13 +34,7 @@ function EditPopover({ anchor, config, onSave, onCancel }) {
   const fromId = useId()
   const toId = useId()
 
-  const style = {
-    position: 'fixed',
-    top: rect.bottom + 6,
-    left: rect.left,
-    width: Math.max(220, rect.width),
-    zIndex: 500,
-  }
+  const style = popoverStyle(rect, Math.max(220, rect.width))
 
   function handleSave(e) {
     e.preventDefault()

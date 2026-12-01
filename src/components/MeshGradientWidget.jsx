@@ -5,6 +5,7 @@ import { Sparkles, RefreshCw, Download } from 'lucide-react'
 import { api } from '../api'
 import storage from '../storage'
 import './MeshGradientWidget.css'
+import { popoverStyle } from '../utils/popover'
 
 // The gradient of the day is mixed by the backend colourist (Gemini working
 // to a brief the date picks) and cached per day + 6-hour block, so every tab
@@ -501,13 +502,7 @@ function PromptPopover({ anchor, value, onChange, onSubmit, onUseAutomatic, onCa
   const rect = anchor.getBoundingClientRect()
   const inputId = useId()
 
-  const style = {
-    position: 'fixed',
-    top: rect.bottom + 6,
-    left: Math.max(8, rect.right - 260),
-    width: 260,
-    zIndex: 500,
-  }
+  const style = popoverStyle(rect, 260, 'right')
 
   return createPortal(
     <div className="drive-popover" style={style} onClick={(e) => e.stopPropagation()}>

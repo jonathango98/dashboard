@@ -4,6 +4,7 @@ import { MapPin, Car, TriangleAlert, Navigation } from 'lucide-react'
 import { api } from '../api'
 import storage from '../storage'
 import './DriveWidget.css'
+import { popoverStyle } from '../utils/popover'
 
 const REFRESH_INTERVAL = 5 * 60 * 1000 // 5 minutes
 
@@ -37,13 +38,7 @@ function EditPopover({ anchor, config, onSave, onCancel }) {
   const labelId = useId()
   const addressId = useId()
 
-  const style = {
-    position: 'fixed',
-    top: rect.bottom + 6,
-    left: rect.left,
-    width: Math.max(260, rect.width),
-    zIndex: 500,
-  }
+  const style = popoverStyle(rect, Math.max(260, rect.width))
 
   function handleSave(e) {
     e.preventDefault()

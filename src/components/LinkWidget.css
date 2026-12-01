@@ -1,5 +1,6 @@
 /* ── Link Widget ── */
 .link-widget {
+  container-type: size;
   width: 100%;
   height: 100%;
   display: flex;
@@ -69,10 +70,15 @@
   max-width: 100%;
   font-size: 13px;
   font-weight: 500;
+  line-height: 1.25;
+  text-align: center;
   color: var(--text-primary);
-  white-space: nowrap;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .link-widget--editing {
@@ -99,6 +105,17 @@
   transition: border-color var(--dur-fast) ease;
 }
 .link-widget-input:focus { border-color: var(--focus-ring); }
+
+/* 1×1 cells on short screens: three rows must fit in ~88px */
+@container (max-height: 110px) {
+  .link-widget--editing { gap: 4px; padding: 5px; }
+  .link-widget-input { padding: 3px 6px; font-size: 12px; }
+  .link-widget-display-toggle .seg-btn { height: 20px; padding: 0 2px; font-size: 11px; }
+}
+@container (max-width: 100px) {
+  .link-widget-btn { padding: 0 4px; }
+  .link-widget-title { font-size: 12px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .link-widget-edit-btn:active { transform: none; }

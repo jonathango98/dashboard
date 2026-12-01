@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { CalendarDays } from 'lucide-react'
 import storage from '../storage'
 import './CountdownWidget.css'
+import { popoverStyle } from '../utils/popover'
 
 function calcParts(targetDate) {
   const now = Date.now()
@@ -25,13 +26,7 @@ function EditPopover({ anchor, config, onSave, onCancel }) {
   const labelId = useId()
   const dateId = useId()
 
-  const style = {
-    position: 'fixed',
-    top: rect.bottom + 6,
-    left: rect.left,
-    width: Math.max(240, rect.width),
-    zIndex: 500,
-  }
+  const style = popoverStyle(rect, Math.max(240, rect.width))
 
   function handleSave(e) {
     e.preventDefault()

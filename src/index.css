@@ -295,6 +295,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 
 /* Edit mode: cards read as movable objects */
+.widget-card > * { zoom: var(--widget-scale, 1); }
 .edit-mode .widget-card { border-color: var(--border-strong); }
 .edit-mode .react-grid-item:hover .widget-card { box-shadow: var(--shadow-raised); }
 .react-grid-item.react-draggable-dragging .widget-card {

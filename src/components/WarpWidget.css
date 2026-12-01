@@ -36,9 +36,10 @@
 
 .warp-portrait {
   --tier: var(--border-strong);
-  width: 108px;
   height: 108px;
-  flex: none;
+  flex: 0 1 108px;
+  min-height: 48px;
+  aspect-ratio: 1;
   border-radius: 16px;
   overflow: hidden;
   display: grid;

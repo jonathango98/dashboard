@@ -170,16 +170,15 @@ export default function BlackjackWidget() {
 
       {phase !== 'idle' && (
         <div style={{ flex: 1, minHeight: 0 }}>
-          <div className="bj-label">You · {total(player)}</div>
+          <div className="bj-label bj-label-row">
+            You · {total(player)}
+            {result && <span className="bj-result" style={{ color: resultColor }}>{resultLabel}</span>}
+          </div>
           <Hand cards={player} />
         </div>
       )}
 
       {phase === 'idle' && <div className="bj-idle">Press deal to play</div>}
-
-      {result && (
-        <div className="bj-result" style={{ color: resultColor }}>{resultLabel}</div>
-      )}
 
       <div className="bj-controls">
         {phase === 'playing' ? (
