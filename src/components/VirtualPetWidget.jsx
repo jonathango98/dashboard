@@ -1,11 +1,10 @@
 import { useRef, useEffect, useState } from 'react'
-import { ChevronDown } from 'lucide-react'
 import storage from '../storage'
 
-// each sheet: 8 cols x 2 rows (row 0 walk, row 1 jump)
-const CHARS    = ['barbarian', 'mage', 'ninja', 'paladin', 'samurai']
-const FRAMES   = 8
-const FRAME_MS = 180
+const FRAME_SIZE  = 32
+const WALK_FRAMES = 6
+const JUMP_FRAMES = 8
+const FRAME_MS    = 180
 
 function randLoops() { return 3 + Math.floor(Math.random() * 4) }
 
@@ -46,9 +45,12 @@ export default function VirtualPetWidget({ instanceId }) {
     const canvas = canvasRef.current
     if (!canvas) return
     const ctx = canvas.getContext('2d')
+    ctx.imageSmoothingEnabled = false
 
-    const img = new Image()
-    img.src = `/pet/${CHARS[char - 1] ?? CHARS[0]}.png`
+    const walkImg = new Image()
+    const jumpImg = new Image()
+    walkImg.src = `/walk${char}.png`
+    jumpImg.src = `/jump${char}.png`
 
     cancelAnimationFrame(rafRef.current)
 
@@ -57,6 +59,7 @@ export default function VirtualPetWidget({ instanceId }) {
     let lastTime  = null
     let isJumping = false
     let loopsLeft = randLoops()
+    let loaded    = 0
 
     function tick(ts) {
       if (lastTime === null) lastTime = ts
@@ -68,9 +71,9 @@ export default function VirtualPetWidget({ instanceId }) {
         frameTick -= FRAME_MS
         frame++
         if (isJumping) {
-          if (frame >= FRAMES) { isJumping = false; frame = 0; loopsLeft = randLoops() }
+          if (frame >= JUMP_FRAMES) { isJumping = false; frame = 0; loopsLeft = randLoops() }
         } else {
-          if (frame >= FRAMES) {
+          if (frame >= WALK_FRAMES) {
             frame = 0
             if (--loopsLeft <= 0) { isJumping = true; frame = 0 }
           }
@@ -79,16 +82,18 @@ export default function VirtualPetWidget({ instanceId }) {
 
       const W = canvas.width
       const H = canvas.height
-      const fw = img.width / FRAMES
-      const fh = img.height / 2
-      const h  = H * 0.85
-      const w  = h * fw / fh
+      ctx.imageSmoothingEnabled = false
+      const sheet = isJumping ? jumpImg : walkImg
+      const scale = Math.floor(H * 0.55 / FRAME_SIZE)
+      const size  = FRAME_SIZE * scale
       ctx.clearRect(0, 0, W, H)
-      ctx.drawImage(img, frame * fw, isJumping ? fh : 0, fw, fh, (W - w) / 2, (H - h) / 2, w, h)
+      ctx.drawImage(sheet, frame * FRAME_SIZE, 0, FRAME_SIZE, FRAME_SIZE, (W - size) / 2, (H - size) / 2, size, size)
       rafRef.current = requestAnimationFrame(tick)
     }
 
-    img.onload = () => { rafRef.current = requestAnimationFrame(tick) }
+    const onLoad = () => { if (++loaded === 2) rafRef.current = requestAnimationFrame(tick) }
+    walkImg.onload = onLoad
+    jumpImg.onload = onLoad
 
     return () => cancelAnimationFrame(rafRef.current)
   }, [char])
@@ -104,25 +109,29 @@ export default function VirtualPetWidget({ instanceId }) {
         ref={canvasRef}
         width={180}
         height={140}
-        style={{ display: 'block' }}
+        style={{ display: 'block', imageRendering: 'pixelated' }}
       />
       {hover && (
-        <label style={{ position: 'absolute', bottom: 8, right: 8, display: 'inline-flex', alignItems: 'center', color: 'var(--text-secondary)' }}>
-          <span className="sr-only">Class</span>
-          <select
-            value={char}
-            onChange={(e) => pickChar(Number(e.target.value))}
-            style={{
-              appearance: 'none', height: 24, padding: '0 22px 0 8px', border: 0, borderRadius: 'var(--radius-control)',
-              background: 'var(--bg-sunken)', color: 'var(--text-primary)', fontSize: 12, fontWeight: 500, cursor: 'pointer',
-            }}
-          >
-            {CHARS.map((c, i) => (
-              <option key={c} value={i + 1}>{c[0].toUpperCase() + c.slice(1)}</option>
-            ))}
-          </select>
-          <ChevronDown size={12} strokeWidth={2} aria-hidden style={{ position: 'absolute', right: 7, pointerEvents: 'none' }} />
-        </label>
+        <div style={{
+          position: 'absolute', bottom: 8, right: 8,
+          display: 'flex', gap: 4,
+        }}>
+          {[1, 2, 3].map(n => (
+            <button
+              key={n}
+              onClick={() => pickChar(n)}
+              aria-label={`Select character ${n}`}
+              style={{
+                width: 24, height: 24, borderRadius: 'var(--radius-control)', border: '1px solid var(--border)', cursor: 'pointer', fontSize: 12, fontWeight: 500,
+                background: char === n ? 'var(--bg-inverse)' : 'var(--bg-card)',
+                color: char === n ? 'var(--text-inverse)' : 'var(--text-primary)',
+                transition: 'background var(--dur-fast), color var(--dur-fast)',
+              }}
+            >
+              {n}
+            </button>
+          ))}
+        </div>
       )}
     </div>
   )
