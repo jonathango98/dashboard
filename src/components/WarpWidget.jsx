@@ -9,13 +9,16 @@ const Coin = () => <PiggyBank size={12} strokeWidth={1.75} aria-label="coins" st
 
 const STATE_KEY = 'warp-state'
 const FRESH = { pity: 0, eidolons: {}, last: null, lastRefund: false }
+const TEAM_KEY = 'warp-team'
+const TEAM_SIZE = 4
 
 export default function WarpWidget() {
   const [pool, setPool] = useState(cachedPool)
   const [error, setError] = useState(false)
   const [coins, setCoins] = useState(getCoins)
   const [st, setSt] = useState(() => storage.get(STATE_KEY) ?? FRESH)
-  const [roster, setRoster] = useState(false)
+  const [view, setView] = useState('main') // main | roster | team
+  const [team, setTeam] = useState(() => storage.get(TEAM_KEY) ?? Array(TEAM_SIZE).fill(null))
   const [zoom, setZoom] = useState(null)
   const [reveal, setReveal] = useState(0) // bumps to replay the reveal animation
 
@@ -41,16 +44,69 @@ export default function WarpWidget() {
     setReveal(r => r + 1)
   }
 
+  const saveTeam = t => { setTeam(t); storage.set(TEAM_KEY, t) }
+  const addToTeam = id => {
+    const i = team.indexOf(null)
+    if (i < 0 || team.includes(id)) return
+    saveTeam(team.map((x, k) => (k === i ? id : x)))
+  }
+
   const last = st.last != null ? byId[st.last] : null
   const broke = coins < COST
 
-  if (roster) {
+  if (view === 'team') {
+    const owned = (pool ?? []).filter(c => c.id in st.eidolons).sort((a, b) => b.r - a.r || a.n.localeCompare(b.n))
+    return (
+      <div className="warp">
+        <div className="warp-top">
+          <span>Team {team.filter(x => x != null).length}/{TEAM_SIZE}</span>
+          <button className="warp-ghost" type="button" onClick={() => setView('main')}>Back</button>
+        </div>
+        <div className="warp-team">
+          {team.map((id, k) => {
+            const c = id != null ? byId[id] : null
+            return (
+              <button
+                key={k}
+                type="button"
+                className={`warp-slot${c ? ` r${c.r}` : ''}`}
+                onClick={() => c && saveTeam(team.map((x, j) => (j === k ? null : x)))}
+                disabled={!c}
+                aria-label={c ? `Remove ${c.n}` : 'Empty slot'}
+              >
+                {c ? <img src={iconUrl(c.icon)} alt="" /> : '+'}
+              </button>
+            )
+          })}
+        </div>
+        <div className="warp-roster">
+          {owned.length ? (
+            <div className="warp-grid">
+              {owned.map(c => (
+                <button
+                  key={c.id}
+                  type="button"
+                  className={`warp-tile r${c.r}${team.includes(c.id) ? ' picked' : ''}`}
+                  onClick={() => addToTeam(c.id)}
+                  aria-label={`Add ${c.n}`}
+                >
+                  <img src={iconUrl(c.icon)} alt="" loading="lazy" decoding="async" />
+                </button>
+              ))}
+            </div>
+          ) : <span className="warp-empty-note">Warp to recruit</span>}
+        </div>
+      </div>
+    )
+  }
+
+  if (view === 'roster') {
     const zoomed = zoom != null ? byId[zoom] : null
     return (
       <div className="warp">
         <div className="warp-top">
           <span>Roster {Object.keys(st.eidolons).length}/{pool?.length ?? 0}</span>
-          <button className="warp-ghost" type="button" onClick={() => { setRoster(false); setZoom(null) }}>Back</button>
+          <button className="warp-ghost" type="button" onClick={() => { setView('main'); setZoom(null) }}>Back</button>
         </div>
         <div className="warp-roster">
           {[5, 4].map(r => {
@@ -133,7 +189,8 @@ export default function WarpWidget() {
             <button className="warp-btn" type="button" onClick={warp} disabled={!pool || broke}>
               {broke ? `Need ${COST}` : `Warp ${COST}`}
             </button>
-            <button className="warp-ghost" type="button" onClick={() => setRoster(true)} disabled={!pool}>Roster</button>
+            <button className="warp-ghost" type="button" onClick={() => setView('roster')} disabled={!pool}>Roster</button>
+            <button className="warp-ghost" type="button" onClick={() => setView('team')} disabled={!pool}>Team</button>
           </div>
         </div>
       </div>

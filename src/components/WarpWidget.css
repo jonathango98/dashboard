@@ -160,6 +160,27 @@
   color: var(--text-primary);
 }
 .warp-tile b.max { background: var(--tier); color: #fff; }
+.warp-tile.picked img { opacity: 0.3; }
+
+/* Team: 4 slots above the owned-character picker */
+.warp-team { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.warp-slot {
+  --tier: var(--border-strong);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--bg-sunken);
+  box-shadow: inset 0 0 0 1.5px var(--tier);
+  color: var(--text-secondary);
+  font: 500 18px var(--font-sans);
+  cursor: pointer;
+}
+.warp-slot:disabled { cursor: default; box-shadow: inset 0 0 0 1.5px var(--border-strong); opacity: 0.6; }
+.warp-slot img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: 50% 15%; }
+.warp-slot:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+.warp-empty-note { margin: auto; font-size: 11px; color: var(--text-secondary); }
 
 /* Zoom: portrait-shaped box so the 376×512 art is never squeezed */
 .warp-zoom {
