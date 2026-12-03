@@ -28,7 +28,7 @@ export const WIDGET_SIZES = {
   safari:     { w: 3, h: 2 },
   speedtest:  { w: 2, h: 1 },
   warp:       { w: 2, h: 2 },
-  trade:      { w: 2, h: 2 },
+  trade:      { w: 2, h: 3 },
 }
 
 export const WIDGET_LABELS = {
