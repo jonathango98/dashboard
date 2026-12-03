@@ -9,7 +9,9 @@ import './TradeWidget.css'
 
 const Coin = () => <PiggyBank size={12} strokeWidth={1.75} aria-label="coins" style={{ verticalAlign: '-2px' }} />
 
-const TICKERS = ['AAPL', 'NVDA', 'TSLA', 'SPY']
+const DEFAULT_TICKERS = ['AAPL', 'NVDA', 'TSLA', 'SPY']
+const MAX_TICKERS = 8             // backend /api/stocks cap
+const TICKERS_KEY = 'trade-tickers'
 const FX_CURRENCIES = CURRENCIES.filter((c) => c !== 'USD')
 const BOOK_KEY = 'trade-book'     // { stocks: { AAPL: { units, cost } }, fx: { EUR: { units, cost } } }
 const QUOTES_KEY = 'trade-quotes'
@@ -33,7 +35,10 @@ export default function TradeWidget() {
   const [quotes, setQuotes] = useState(() => storage.get(QUOTES_KEY)?.quotes ?? {})
   const [rates, setRates] = useState(() => storage.get(RATES_KEY) ?? {})
   const [failed, setFailed] = useState({ stocks: false, fx: false })
-  const [sel, setSel] = useState(TICKERS[0])
+  const [tickers, setTickers] = useState(() => storage.get(TICKERS_KEY) ?? DEFAULT_TICKERS)
+  const [query, setQuery] = useState('')
+  const [results, setResults] = useState([])
+  const [sel, setSel] = useState(tickers[0])
   const [cur, setCur] = useState('EUR')
   const [amount, setAmount] = useState('10')
   const [msg, setMsg] = useState('')
@@ -47,15 +52,40 @@ export default function TradeWidget() {
 
   useEffect(() => {
     const cached = storage.get(QUOTES_KEY)
-    if (cached && Date.now() - cached.ts < QUOTES_TTL) return
-    api.getStocks(TICKERS)
+    if (cached && Date.now() - cached.ts < QUOTES_TTL && tickers.every((t) => cached.quotes[t])) return
+    api.getStocks(tickers)
       .then((list) => {
         const q = Object.fromEntries(list.map((x) => [x.symbol, x]))
         setQuotes(q)
         storage.set(QUOTES_KEY, { ts: Date.now(), quotes: q })
       })
       .catch(() => setFailed((f) => ({ ...f, stocks: true })))
-  }, [])
+  }, [tickers])
+
+  useEffect(() => {
+    const q = query.trim()
+    if (!q) return
+    const id = setTimeout(() => api.searchStocks(q).then(setResults).catch(() => setResults([])), 300)
+    return () => clearTimeout(id)
+  }, [query])
+
+  function saveTickers(next) {
+    setTickers(next)
+    storage.set(TICKERS_KEY, next)
+  }
+
+  function addTicker(t) {
+    if (!tickers.includes(t)) saveTickers([...tickers, t])
+    setSel(t)
+    setQuery('')
+    setMsg('')
+  }
+
+  function removeTicker(t) {
+    const next = tickers.filter((x) => x !== t)
+    saveTickers(next)
+    if (sel === t) setSel(next[0])
+  }
 
   useEffect(() => {
     if (tab !== 'fx') return
@@ -125,7 +155,7 @@ export default function TradeWidget() {
 
   let pfValue = 0
   let pfCost = 0
-  for (const t of TICKERS) {
+  for (const t of tickers) {
     const h = book.stocks[t]
     if (h && quotes[t]) { pfValue += h.units * quotes[t].price; pfCost += h.cost }
   }
@@ -156,22 +186,43 @@ export default function TradeWidget() {
 
       {tab === 'stocks' ? (
         <div className="tw-panel">
+          <input
+            className="tw-amt tw-search"
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={tickers.length < MAX_TICKERS ? 'Add ticker' : `Max ${MAX_TICKERS}`}
+            disabled={tickers.length >= MAX_TICKERS}
+            aria-label="Search tickers"
+          />
           <div className="tw-list">
-            {TICKERS.map((t) => {
+            {query.trim() ? (
+              results.length ? results.map((r) => (
+                <button key={r.symbol} className="tw-row tw-row--result" onClick={() => addTicker(r.symbol)}>
+                  <span className="tw-sym">{r.symbol}</span>
+                  <span className="tw-sub tw-name">{r.name}</span>
+                </button>
+              )) : <span className="tw-sub tw-hold">No matches</span>
+            ) : tickers.map((t) => {
               const q = quotes[t]
               return (
-                <button
-                  key={t}
-                  className="tw-row"
-                  aria-pressed={t === sel}
-                  onClick={() => { setSel(t); setMsg('') }}
-                >
-                  <span className="tw-sym">{t}</span>
-                  <span className="tw-px">{q ? fmt(q.price) : failed.stocks ? '—' : '…'}</span>
-                  <span className={`tw-sub tw-r ${q?.changePct >= 0 ? 'up' : 'down'}`}>
-                    {q ? `${q.changePct >= 0 ? '+' : ''}${fmt(q.changePct)}%` : ''}
-                  </span>
-                </button>
+                <div key={t} className="tw-item">
+                  <button
+                    className="tw-row"
+                    aria-pressed={t === sel}
+                    onClick={() => { setSel(t); setMsg('') }}
+                  >
+                    <span className="tw-sym">{t}</span>
+                    <span className="tw-px">{q ? fmt(q.price) : failed.stocks ? '—' : '…'}</span>
+                    <span className={`tw-sub tw-r ${q?.changePct >= 0 ? 'up' : 'down'}`}>
+                      {q ? `${q.changePct >= 0 ? '+' : ''}${fmt(q.changePct)}%` : ''}
+                    </span>
+                  </button>
+                  {/* held tickers stay so the portfolio total never drops a position */}
+                  {!book.stocks[t] && tickers.length > 1 && (
+                    <button className="tw-x" onClick={() => removeTicker(t)} aria-label={`Remove ${t}`}>×</button>
+                  )}
+                </div>
               )
             })}
           </div>
