@@ -175,11 +175,10 @@ export default function TradeWidget() {
               )
             })}
           </div>
-          <div className="tw-sub tw-hold">
-            {failed.stocks && !price ? 'Quotes unavailable' : held && price ? <Gain h={held} value={held.units * price} /> : `No ${sel} yet`}
+          <div className="tw-sub tw-hold" aria-live="polite">
+            {msg || (failed.stocks && !price ? 'Quotes unavailable' : held && price ? <Gain h={held} value={held.units * price} /> : `No ${sel} yet`)}
           </div>
           {tradeRow('stocks', sel, price)}
-          <div className="tw-msg" aria-live="polite">{msg}</div>
         </div>
       ) : (
         <div className="tw-panel tw-panel--fx">
@@ -192,10 +191,9 @@ export default function TradeWidget() {
           <div className="tw-box">
             <span className="tw-sub">Holding</span>
             <strong>{fmt(fxHeld?.units ?? 0, big ? 0 : 2)} {cur}</strong>
-            <span className="tw-sub">{fxHeld && rate ? <Gain h={fxHeld} value={fxHeld.units / rate} /> : 'Nothing held'}</span>
+            <span className="tw-sub" aria-live="polite">{msg || (fxHeld && rate ? <Gain h={fxHeld} value={fxHeld.units / rate} /> : 'Nothing held')}</span>
           </div>
           {tradeRow('fx', cur, rate && 1 / rate)}
-          <div className="tw-msg" aria-live="polite">{msg}</div>
         </div>
       )}
     </div>
