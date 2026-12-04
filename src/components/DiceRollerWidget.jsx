@@ -1,12 +1,14 @@
 import { useState, useRef, useEffect } from 'react'
 import { ChevronDown } from 'lucide-react'
 import storage from '../storage'
+import { getCoins, addCoins } from '../utils/tabOpens'
 import './DiceRollerWidget.css'
 
 const STORAGE_KEY = 'dice-widget'
 const DIE_TYPES = [6, 20, 'coin']
 const ROLL_MS = 600
 const FLIP_MS = 700
+const BET = 10
 
 // Pip layouts for a d6 face, as a 3x3 grid of on/off dots
 const PIP_LAYOUTS = {
@@ -40,6 +42,7 @@ export default function DiceRollerWidget() {
   const [prev, setPrev] = useState(null)
   const [rolling, setRolling] = useState(false)
   const [spins, setSpins] = useState(0)
+  const [outcome, setOutcome] = useState(null)
   const timeoutRef = useRef(null)
 
   useEffect(() => {
@@ -55,16 +58,24 @@ export default function DiceRollerWidget() {
     storage.set(STORAGE_KEY, { sides: type })
   }
 
-  function handleRoll() {
+  // call: 'heads' | 'tails' bets BET coins, double or nothing; undefined flips for free
+  function handleRoll(call) {
     if (rolling) return
+    if (call && getCoins() < BET) return
     setRolling(true)
     if (die === 'coin') {
       const result = Math.random() < 0.5 ? 'heads' : 'tails'
+      if (call) addCoins(-BET)
+      setOutcome(null)
       setPending(result)
       setSpins((n) => n + 1)
       timeoutRef.current = setTimeout(() => {
         setPrev(side === 'heads' ? 'H' : 'T')
         setSide(result)
+        if (call) {
+          if (call === result) addCoins(2 * BET)
+          setOutcome(call === result ? `Won ${BET}` : `Lost ${BET}`)
+        }
         setRolling(false)
       }, FLIP_MS)
     } else {
@@ -81,7 +92,7 @@ export default function DiceRollerWidget() {
   const coinShown = rolling ? pending : side
 
   return (
-    <div className="dice-widget" onClick={handleRoll} title={isCoin ? 'Click to flip' : 'Click to roll'}>
+    <div className="dice-widget" onClick={() => handleRoll()} title={isCoin ? 'Click to flip' : 'Click to roll'}>
       <div className="dice-type-row" onClick={(e) => e.stopPropagation()}>
         {/* Native select: fits a 1-column tile at any width */}
         <label className="dice-type">
@@ -124,11 +135,18 @@ export default function DiceRollerWidget() {
         {isCoin
           ? rolling
             ? 'flipping…'
-            : `${side === 'heads' ? 'Heads' : 'Tails'}${prev ? ` · prev ${prev}` : ''}`
+            : `${side === 'heads' ? 'Heads' : 'Tails'}${outcome ? ` · ${outcome}` : prev ? ` · prev ${prev}` : ''}`
           : prev !== null
             ? `prev ${prev}`
             : ' '}
       </div>
+
+      {isCoin && (
+        <div className="dice-bet" onClick={(e) => e.stopPropagation()}>
+          <button onClick={() => handleRoll('heads')} disabled={rolling || getCoins() < BET} title={`Bet ${BET} coins on heads`}>H</button>
+          <button onClick={() => handleRoll('tails')} disabled={rolling || getCoins() < BET} title={`Bet ${BET} coins on tails`}>T</button>
+        </div>
+      )}
     </div>
   )
 }

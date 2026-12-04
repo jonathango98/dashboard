@@ -11,6 +11,21 @@ export function recordTabOpen() {
   recorded = true
   if (window.self === window.top) return
   storage.set(COUNT_KEY, getTabOpenCount() + 1)
+  claimDailyBonus()
+}
+
+// Daily bonus: first tab of the day pays 5, +1 per consecutive day, capped at 14.
+const DAILY_KEY = 'coins-daily'
+
+function claimDailyBonus() {
+  const today = new Date().toDateString()
+  const last = storage.get(DAILY_KEY)
+  if (last?.day === today) return
+  const y = new Date()
+  y.setDate(y.getDate() - 1)
+  const streak = last?.day === y.toDateString() ? last.streak + 1 : 1
+  storage.set(DAILY_KEY, { day: today, streak })
+  addCoins(Math.min(4 + streak, 14))
 }
 
 export function getTabOpenCount() {

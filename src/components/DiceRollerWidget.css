@@ -197,3 +197,26 @@
   right: 7px;
   pointer-events: none;
 }
+
+/* Coin-mode bet: call heads or tails, double or nothing */
+.dice-bet {
+  display: flex;
+  gap: 4px;
+  width: 100%;
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+.dice-bet button {
+  flex: 1;
+  height: 24px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--dur-fast), border-color var(--dur-fast);
+}
+.dice-bet button:hover:not(:disabled) { border-color: var(--border-strong); background: var(--bg-hover); }
+.dice-bet button:disabled { opacity: 0.5; cursor: default; }

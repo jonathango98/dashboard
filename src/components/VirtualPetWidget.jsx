@@ -1,5 +1,6 @@
 import { useRef, useEffect, useState } from 'react'
 import storage from '../storage'
+import { addCoins } from '../utils/tabOpens'
 
 const FRAME_SIZE  = 32
 const WALK_FRAMES = 6
@@ -10,12 +11,31 @@ function randLoops() { return 3 + Math.floor(Math.random() * 4) }
 
 const ASPECT = 180 / 140
 
+// Petting pays PET_COINS once per cooldown; the key is global so extra pet tiles can't farm it.
+const PET_KEY = 'pet-last-paid'
+const PET_COINS = 3
+const PET_COOLDOWN_MS = 60 * 60 * 1000
+
 export default function VirtualPetWidget({ instanceId }) {
   const [char, setChar] = useState(() => storage.get(`pet-char-${instanceId}`) ?? 1)
   const [hover, setHover] = useState(false)
   const canvasRef = useRef(null)
   const wrapRef   = useRef(null)
   const rafRef    = useRef(null)
+  const jumpRef   = useRef(false)
+
+  const [lastPaid, setLastPaid] = useState(() => storage.get(PET_KEY) || 0)
+  const canPet = Date.now() - lastPaid >= PET_COOLDOWN_MS
+
+  function pet() {
+    // re-read storage: another pet tile may have paid since this one rendered
+    if (Date.now() - (storage.get(PET_KEY) || 0) < PET_COOLDOWN_MS) return
+    const now = Date.now()
+    storage.set(PET_KEY, now)
+    setLastPaid(now)
+    addCoins(PET_COINS)
+    jumpRef.current = true
+  }
 
   function pickChar(n) {
     storage.set(`pet-char-${instanceId}`, n)
@@ -66,6 +86,7 @@ export default function VirtualPetWidget({ instanceId }) {
       const dt = Math.min(ts - lastTime, 50)
       lastTime = ts
 
+      if (jumpRef.current) { jumpRef.current = false; isJumping = true; frame = 0; frameTick = 0 }
       frameTick += dt
       if (frameTick >= FRAME_MS) {
         frameTick -= FRAME_MS
@@ -109,7 +130,9 @@ export default function VirtualPetWidget({ instanceId }) {
         ref={canvasRef}
         width={180}
         height={140}
-        style={{ display: 'block', imageRendering: 'pixelated' }}
+        onClick={pet}
+        title={canPet ? `Pet for ${PET_COINS} coins` : undefined}
+        style={{ display: 'block', imageRendering: 'pixelated', cursor: canPet ? 'pointer' : 'default' }}
       />
       {hover && (
         <div style={{
