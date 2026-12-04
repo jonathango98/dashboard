@@ -1,13 +1,22 @@
 import { useEffect, useRef, useState } from 'react'
 import { format } from 'date-fns'
-import { CircleHelp, Backpack, Sparkles, Circle } from 'lucide-react'
+import { CircleHelp, Backpack, Sparkles, Circle, PiggyBank } from 'lucide-react'
 import Segmented from './Segmented'
 import storage from '../storage'
 import { MAX_DEX, gifUrl, pngUrl, rollEncounter, loadNames, displayName } from '../utils/pokemon'
+import { addCoins } from '../utils/tabOpens'
 
 const DAILY_BALLS = 10
 const PARTY_MAX = 6
 const GOLD = '#D9A400'
+const MILESTONE_EVERY = 25
+const MILESTONE_COINS = 50
+
+// Highest tier wins; every MILESTONE_EVERY-th new Dex species adds a one-time bonus.
+function catchCoins(wild, isNew, dexSize) {
+  const base = wild.shiny ? 100 : wild.rare ? 25 : isNew ? 5 : 1
+  return base + (isNew && dexSize % MILESTONE_EVERY === 0 ? MILESTONE_COINS : 0)
+}
 
 // Global keys — the collection is shared across widget instances on purpose
 const K_DEX = 'safari-dex'
@@ -73,6 +82,7 @@ export default function SafariWidget() {
   const [view, setView] = useState('safari')       // safari | dex | party
   const [phase, setPhase] = useState(() => (freshBalls().balls > 0 ? 'encounter' : 'noballs'))
   const [caughtOutcome, setCaughtOutcome] = useState('joined')  // joined | released
+  const [earned, setEarned] = useState(0)
   const [dexSel, setDexSel] = useState(null)
   const [confirmIdx, setConfirmIdx] = useState(null)
   // Blocks double-spending a ball when Catch is clicked again before re-render
@@ -131,6 +141,9 @@ export default function SafariWidget() {
       },
     })
     savePity(wild.rare ? 0 : pity + 1)
+    const coins = catchCoins(wild, !prev, Object.keys(dex).length + (prev ? 0 : 1))
+    addCoins(coins)
+    setEarned(coins)
 
     if (party.length < PARTY_MAX) {
       saveParty([...party, { id: wild.id, shiny: wild.shiny, caughtAt: new Date().toISOString() }])
@@ -206,6 +219,7 @@ export default function SafariWidget() {
               </div>
               <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
                 {caughtOutcome === 'joined' ? 'Added to your party' : 'Released back into the wild'}
+                {' · +'}{earned} <PiggyBank size={12} strokeWidth={1.75} aria-label="coins" style={{ verticalAlign: '-2px' }} />
               </div>
             </div>
             <button className={cancel} onClick={nextEncounter} style={btn('var(--accent)', 'var(--accent-fg)')}>
